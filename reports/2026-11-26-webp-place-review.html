@@ -1,0 +1,1527 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>장소 1~100 WebP 전환 검수 — 2026-11-26</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#272b35;--tx:#e6e8ee;--dim:#9aa3b2;
+--err:#ff6b6b;--warn:#ffc14d;--info:#5aa9ff;--ok:#4ad98b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 80px}
+h1{font-size:22px;margin:0 0 6px} .sub{color:var(--dim);margin-bottom:20px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.sum b{display:block;font-size:21px;margin-bottom:2px}
+.sum small{color:var(--dim)}
+.bar{height:8px;background:#232735;border-radius:99px;overflow:hidden;margin:10px 0 22px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#4ad98b,#5aa9ff)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+.filters button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:99px;padding:7px 14px;cursor:pointer;font-size:14px}
+.filters button.on{border-color:#5aa9ff;color:#fff}
+.place{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.place header{padding:14px 16px;border-bottom:1px solid var(--line);position:relative}
+.place h2{font-size:17px;margin:0 0 4px} .pid{color:var(--dim);font-size:13px;font-weight:400}
+.pmeta{color:var(--dim);font-size:13px}
+.chk{float:right;color:var(--dim);font-size:13px;cursor:pointer;user-select:none}
+.badge{margin-right:4px}
+.b-err{color:var(--err)} .b-warn{color:var(--warn)} .b-info{color:var(--info)} .b-ok{color:var(--ok)}
+.notes{margin:8px 0 0;padding-left:18px} .notes li{font-size:13.5px;margin:2px 0}
+.n-err{color:var(--err)} .n-warn{color:var(--warn)} .n-info{color:var(--info)}
+.ok{color:var(--ok);font-size:13.5px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--dim);font-weight:600;padding:8px 16px;background:#13161c}
+td{padding:10px 16px;border-top:1px solid var(--line);vertical-align:top;font-size:14px}
+.tname{font-weight:600} .tmeta,.turl{color:var(--dim);font-size:12px;font-weight:400;margin-top:2px;word-break:break-all}
+a{color:#7cc1ff}
+.place.done{opacity:.45}
+tr.tour td:nth-child(1){width:32%} tr.tour td:nth-child(2){width:26%}
+@media(max-width:720px){td,th{padding:8px 10px} .turl{display:none} tr.tour td:nth-child(1){width:auto}}
+</style></head><body><div class="wrap">
+<h1>장소 1~100 WebP 전환 검수</h1>
+<div class="sub">2026-11-26 · 운영 RDS + S3 백업 목록표(2026-11-23) 실측 · <b>IND-9881</b></div>
+<div class="sum">
+<div><b>100</b><small>장소</small></div>
+<div><b>181</b><small>파노투어</small></div>
+<div><b>3,234</b><small>webp 장면</small></div>
+<div><b>16</b><small>jpg 잔여 장면</small></div>
+<div><b>51.3GB</b><small>장면 폴더 용량</small></div>
+<div><b style="color:var(--err)">12</b><small>🔴 확인 필요 장소</small></div>
+<div><b style="color:var(--warn)">10</b><small>🟡 주의</small></div>
+<div><b style="color:var(--ok)">78</b><small>✅ 정상/참고</small></div>
+</div>
+<div class="bar"><i style="width:99.5%"></i></div>
+<div class="filters">
+<button data-f="all" class="on">전체 100</button>
+<button data-f="err">🔴 확인 필요 12</button>
+<button data-f="warn">🟡 주의 10</button>
+<button data-f="info">ℹ️ 참고 1</button>
+<button data-f="ok">✅ 정상 77</button>
+<button data-f="undone">검수 안 한 것</button>
+</div>
+<section class="place" data-lvl="ok" id="p1">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="1"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 고잔 협궤철도 소공원 <span class="pid">place 1</span></h2>
+  <div class="pmeta">gojan_railway_park · 장면 34개 (webp 34 / jpg 0) · 646MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">고잔역 협궤철도 소공원<div class="tmeta">201510 · 투어 1 · 장면 33</div></td>
+<td><a href="https://look360.kr/vr/gojan_railway_park/201510/6" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/gojan_railway_park/201510/6</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p2">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="2"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 노적봉폭포공원 <span class="pid">place 2</span></h2>
+  <div class="pmeta">nojukfall_park · 장면 7개 (webp 7 / jpg 0) · 129MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">노적봉폭포공원<div class="tmeta">201510 · 투어 11 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/nojukfall_park/201510/171" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/nojukfall_park/201510/171</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p3">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="3"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 단원미술관 <span class="pid">place 3</span></h2>
+  <div class="pmeta">danwon · 장면 23개 (webp 23 / jpg 0) · 435MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">단원미술관<div class="tmeta">danwon · 투어 9 · 장면 22</div></td>
+<td><a href="https://look360.kr/vr/danwon/danwon/132" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/danwon/danwon/132</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p4">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="4"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 안산문화광장 <span class="pid">place 4</span></h2>
+  <div class="pmeta">ansan_culture_plaza · 장면 20개 (webp 20 / jpg 0) · 338MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">안산문화광장<div class="tmeta">201510 · 투어 4 · 장면 20</div></td>
+<td><a href="https://look360.kr/vr/ansan_culture_plaza/201510/43" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/ansan_culture_plaza/201510/43</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p5">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="5"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 낙원악기상가 <span class="pid">place 5</span></h2>
+  <div class="pmeta">enakwon · 장면 16개 (webp 16 / jpg 0) · 416MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">낙원악기상가<div class="tmeta">enakwon · 투어 10 · 장면 16</div></td>
+<td><a href="https://look360.kr/vr/enakwon/enakwon/155" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/enakwon/enakwon/155</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p6">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="6"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 이화벽화마을 <span class="pid">place 6</span></h2>
+  <div class="pmeta">leehwa · 장면 19개 (webp 19 / jpg 0) · 326MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">이화벽화마을<div class="tmeta">ihwabyeokhwa · 투어 6 · 장면 18</div></td>
+<td><a href="https://look360.kr/vr/leehwa/ihwabyeokhwa/64" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/leehwa/ihwabyeokhwa/64</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p7">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="7"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 명동성당 <span class="pid">place 7</span></h2>
+  <div class="pmeta">mdsd · 장면 5개 (webp 5 / jpg 0) · 93MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">명동성당<div class="tmeta">mdsd · 투어 2 · 장면 5</div></td>
+<td><a href="https://look360.kr/vr/mdsd/mdsd/35" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/mdsd/mdsd/35</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p8">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="8"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 영락교회 <span class="pid">place 8</span></h2>
+  <div class="pmeta">youngnak · 장면 4개 (webp 4 / jpg 0) · 62MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">영락교회<div class="tmeta">youngnak · 투어 12 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/youngnak/youngnak/215" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/youngnak/youngnak/215</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p9">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="9"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 종각 젊음의 거리 <span class="pid">place 9</span></h2>
+  <div class="pmeta">avenueofyouth · 장면 4개 (webp 4 / jpg 0) · 72MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">젊음의거리<div class="tmeta">201510 · 투어 16 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/avenueofyouth/201510/221" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/avenueofyouth/201510/221</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="err" id="p10">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="10"> 검수완료</label>
+  <h2><span class="badge b-err">🔴</span> 탑골공원 <span class="pid">place 10</span></h2>
+  <div class="pmeta">topgol · 장면 24개 (webp 23 / jpg 1) · 519MB · 투어 1개
+  </div>
+  <ul class="notes place-notes"><li class="n-err">장면 5(id 242) — DB 행만 있고 S3 폴더 없음</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">탑골공원<div class="tmeta">topgol · 투어 17 · 장면 23</div></td>
+<td><a href="https://look360.kr/vr/topgol/topgol/223" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/topgol/topgol/223</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p11">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="11"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 폼프리츠 한양대점 <span class="pid">place 11</span></h2>
+  <div class="pmeta">pommefrites · 장면 3개 (webp 3 / jpg 0) · 32MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">폼프리츠[한양대점]<div class="tmeta">pommefrites · 투어 3 · 장면 3</div></td>
+<td><a href="https://look360.kr/vr/pommefrites/pommefrites/40" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/pommefrites/pommefrites/40</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p12">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="12"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 와~스타디움 <span class="pid">place 12</span></h2>
+  <div class="pmeta">wastardium · 장면 12개 (webp 12 / jpg 0) · 195MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">안산 와~스타디움<div class="tmeta">201511 · 투어 18 · 장면 12</div></td>
+<td><a href="https://look360.kr/vr/wastardium/201511/252" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/wastardium/201511/252</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p13">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="13"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 화랑유원지 <span class="pid">place 13</span></h2>
+  <div class="pmeta">hwarang · 장면 43개 (webp 43 / jpg 0) · 648MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">화랑유원지<div class="tmeta">hwarang · 투어 8 · 장면 43</div></td>
+<td><a href="https://look360.kr/vr/hwarang/hwarang/89" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/hwarang/hwarang/89</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p14">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="14"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 안산문화예술의전당 <span class="pid">place 14</span></h2>
+  <div class="pmeta">AnsanCultureArt · 장면 37개 (webp 37 / jpg 0) · 564MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">안산문화예술의전당<div class="tmeta">asancultureart · 투어 13 · 장면 37</div></td>
+<td><a href="https://look360.kr/vr/AnsanCultureArt/asancultureart/178" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/AnsanCultureArt/asancultureart/178</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p15">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="15"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 억불카메라 <span class="pid">place 15</span></h2>
+  <div class="pmeta">ukbul · 장면 3개 (webp 3 / jpg 0) · 35MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">억불카메라<div class="tmeta">ukbul · 투어 5 · 장면 3</div></td>
+<td><a href="https://look360.kr/vr/ukbul/ukbul/82" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/ukbul/ukbul/82</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p16">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="16"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 동대문 <span class="pid">place 16</span></h2>
+  <div class="pmeta">dongdaemoon · 장면 4개 (webp 4 / jpg 0) · 51MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">동대문<div class="tmeta">dongdaemoon · 투어 7 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/dongdaemoon/dongdaemoon/85" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/dongdaemoon/dongdaemoon/85</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p17">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="17"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 혜화거리 <span class="pid">place 17</span></h2>
+  <div class="pmeta">hyehwastreet · 장면 14개 (webp 14 / jpg 0) · 251MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">혜화거리<div class="tmeta">hyehwastreet · 투어 19 · 장면 14</div></td>
+<td><a href="https://look360.kr/vr/hyehwastreet/hyehwastreet/271" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/hyehwastreet/hyehwastreet/271</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p18">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="18"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 마로니에공원 <span class="pid">place 18</span></h2>
+  <div class="pmeta">marronnier_park · 장면 15개 (webp 15 / jpg 0) · 251MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">마로니에공원<div class="tmeta">201511 · 투어 20 · 장면 15</div></td>
+<td><a href="https://look360.kr/vr/marronnier_park/201511/287" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/marronnier_park/201511/287</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p19">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="19"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 동대문디자인플라자(DDP) <span class="pid">place 19</span></h2>
+  <div class="pmeta">DDP · 장면 32개 (webp 32 / jpg 0) · 498MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">동대문디자인플라자<div class="tmeta">ddp · 투어 21 · 장면 31</div></td>
+<td><a href="https://look360.kr/vr/DDP/ddp/288" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/DDP/ddp/288</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p20">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="20"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 홍대거리 <span class="pid">place 20</span></h2>
+  <div class="pmeta">honigstreet · 장면 14개 (webp 14 / jpg 0) · 220MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">홍대거리<div class="tmeta">hongikstreet · 투어 22 · 장면 14</div></td>
+<td><a href="https://look360.kr/vr/honigstreet/hongikstreet/320" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/honigstreet/hongikstreet/320</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p21">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="21"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 홍익어린이공원 <span class="pid">place 21</span></h2>
+  <div class="pmeta">hoingpark · 장면 4개 (webp 4 / jpg 0) · 75MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">홍익어린이공원<div class="tmeta">hongikpark · 투어 23 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/hoingpark/hongikpark/337" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/hoingpark/hongikpark/337</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p22">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="22"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 화성행궁 <span class="pid">place 22</span></h2>
+  <div class="pmeta">swcfhwa · 장면 25개 (webp 25 / jpg 0) · 303MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">화성행궁<div class="tmeta">swcfhwa · 투어 29 · 장면 24</div></td>
+<td><a href="https://look360.kr/vr/swcfhwa/swcfhwa/464" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/swcfhwa/swcfhwa/464</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="warn" id="p23">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="23"> 검수완료</label>
+  <h2><span class="badge b-warn">🟡</span> 수원 행궁동 벽화마을 <span class="pid">place 23</span></h2>
+  <div class="pmeta">suwon_wallpainting_street · 장면 7개 (webp 7 / jpg 0) · 79MB · 투어 2개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">수원벽화동네<div class="tmeta">201512 · 투어 64 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/suwon_wallpainting_street/201512/1316" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/suwon_wallpainting_street/201512/1316</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">2018 누림 VR스토리 수원행궁편<div class="tmeta">2018_nurim_suwon_course · 투어 1167 · 장면 21</div></td>
+<td><a href="https://look360.kr/vr/suwon_wallpainting_street/2018_nurim_suwon_course" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/suwon_wallpainting_street/2018_nurim_suwon_course</div></td>
+<td><ul class="notes"><li class="n-warn">first_pano_id 없음</li></ul></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p24">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="24"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 화서문로 <span class="pid">place 24</span></h2>
+  <div class="pmeta">hwaseo · 장면 15개 (webp 15 / jpg 0) · 208MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">화서문로<div class="tmeta">hwaseo · 투어 63 · 장면 15</div></td>
+<td><a href="https://look360.kr/vr/hwaseo/hwaseo/1323" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/hwaseo/hwaseo/1323</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p25">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="25"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 서울애니메이션센터 <span class="pid">place 25</span></h2>
+  <div class="pmeta">aniseoul · 장면 7개 (webp 7 / jpg 0) · 95MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">서울애니메이션센터<div class="tmeta">aniseoul · 투어 24 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/aniseoul/aniseoul/338" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/aniseoul/aniseoul/338</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p26">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="26"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 숭의여대 대학로 <span class="pid">place 26</span></h2>
+  <div class="pmeta">mdsustreet · 장면 7개 (webp 7 / jpg 0) · 107MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">숭의여대 대학로<div class="tmeta">mdsustreet · 투어 25 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/mdsustreet/mdsustreet/345" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/mdsustreet/mdsustreet/345</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p27">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="27"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 남산골 한옥마을 <span class="pid">place 27</span></h2>
+  <div class="pmeta">hanokmaeul · 장면 33개 (webp 33 / jpg 0) · 440MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">남산골 한옥마을<div class="tmeta">hanokmaeul · 투어 60 · 장면 33</div></td>
+<td><a href="https://look360.kr/vr/hanokmaeul/hanokmaeul/352" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/hanokmaeul/hanokmaeul/352</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p28">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="28"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 한국의집 <span class="pid">place 28</span></h2>
+  <div class="pmeta">koreahouse · 장면 1개 (webp 1 / jpg 0) · 12MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">한국의집<div class="tmeta">koreahome · 투어 26 · 장면 1</div></td>
+<td><a href="https://look360.kr/vr/koreahouse/koreahome/386" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/koreahouse/koreahome/386</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="warn" id="p29">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="29"> 검수완료</label>
+  <h2><span class="badge b-warn">🟡</span> 이태원 거리 <span class="pid">place 29</span></h2>
+  <div class="pmeta">leetaewon27 · 장면 6개 (webp 6 / jpg 0) · 82MB · 투어 1개
+   · <b class="warn">장소 숨김</b></div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">이태원 거리<div class="tmeta">ltwstreet · 투어 27 · 장면 6</div></td>
+<td><a href="https://look360.kr/vr/leetaewon27/ltwstreet/392" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/leetaewon27/ltwstreet/392</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p30">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="30"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 이태원 경리단길 <span class="pid">place 30</span></h2>
+  <div class="pmeta">ltwkyeong · 장면 21개 (webp 21 / jpg 0) · 257MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">이태원 경리단길<div class="tmeta">ltwkyeong · 투어 62 · 장면 21</div></td>
+<td><a href="https://look360.kr/vr/ltwkyeong/ltwkyeong/393" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/ltwkyeong/ltwkyeong/393</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="err" id="p31">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="31"> 검수완료</label>
+  <h2><span class="badge b-err">🔴</span> 이태원 앤틱 가구거리 <span class="pid">place 31</span></h2>
+  <div class="pmeta">itaewonantique · 장면 28개 (webp 28 / jpg 0) · 360MB · 투어 1개
+  </div>
+  <ul class="notes place-notes"><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 14 · 535파일 12.6MB</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">이태원 앤틱 가구거리<div class="tmeta">itaewonantique · 투어 28 · 장면 28</div></td>
+<td><a href="https://look360.kr/vr/itaewonantique/itaewonantique/414" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/itaewonantique/itaewonantique/414</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="err" id="p32">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="32"> 검수완료</label>
+  <h2><span class="badge b-err">🔴</span> 중앙역 로데오거리 <span class="pid">place 32</span></h2>
+  <div class="pmeta">jungangstreet · 장면 76개 (webp 74 / jpg 2) · 966MB · 투어 1개
+  </div>
+  <ul class="notes place-notes"><li class="n-err">장면 63(id 551) — DB 행만 있고 S3 폴더 없음</li><li class="n-err">장면 64(id 552) — DB 행만 있고 S3 폴더 없음</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">중앙역 로데오거리<div class="tmeta">panotour31 · 투어 31 · 장면 74</div></td>
+<td><a href="https://look360.kr/vr/jungangstreet/panotour31/490" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/jungangstreet/panotour31/490</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p33">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="33"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> KMI실용음악학원 <span class="pid">place 33</span></h2>
+  <div class="pmeta">swkmimusic · 장면 22개 (webp 22 / jpg 0) · 356MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">KIMI실용음악학원<div class="tmeta">201507 · 투어 30 · 장면 22</div></td>
+<td><a href="https://look360.kr/vr/swkmimusic/201507/485" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/swkmimusic/201507/485</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="warn" id="p34">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="34"> 검수완료</label>
+  <h2><span class="badge b-warn">🟡</span> 값기 <span class="pid">place 34</span></h2>
+  <div class="pmeta">kabkee · 장면 15개 (webp 15 / jpg 0) · 78MB · 투어 6개
+   · <b class="warn">장소 숨김</b></div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">2017 경기관광박람회<div class="tmeta">2017gitm · 투어 976 · 장면 9</div></td>
+<td><a href="https://look360.kr/vr/kabkee/2017gitm/4558" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/kabkee/2017gitm/4558</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">2017 월드아이티쇼<div class="tmeta">2017wit · 투어 977 · 장면 5</div></td>
+<td><a href="https://look360.kr/vr/kabkee/2017wit/5955" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/kabkee/2017wit/5955</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">QR 적용 예제<div class="tmeta">qr_sample · 투어 1759 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/kabkee/qr_sample/7513" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/kabkee/qr_sample/7513</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li><li class="n-warn">xml_creation_lock=1 (재생성 잠금)</li><li class="n-info">장면 custom_xml_text 4건</li></ul></td></tr><tr class="tour">
+<td class="tname">중국 안산시 치치고향<div class="tmeta">china_ansan_qiqi_home · 투어 1894 · 장면 15</div></td>
+<td><a href="https://look360.kr/vr/kabkee/china_ansan_qiqi_home/21851" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/kabkee/china_ansan_qiqi_home/21851</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr><tr class="tour">
+<td class="tname">중국 안산시 치치고향<div class="tmeta">china_ansan_qiqi_home_public · 투어 1895 · 장면 11</div></td>
+<td><a href="https://look360.kr/vr/kabkee/china_ansan_qiqi_home_public/21851" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/kabkee/china_ansan_qiqi_home_public/21851</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">중국 안산시 치치고향<div class="tmeta">china_ansan_qiqi_home_public_full_3d_trst · 투어 2672 · 장면 11</div></td>
+<td><a href="https://look360.kr/vr/kabkee/china_ansan_qiqi_home_public_full_3d_trst/21851" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/kabkee/china_ansan_qiqi_home_public_full_3d_trst/21851</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p35">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="35"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 오이도 상가거리 <span class="pid">place 35</span></h2>
+  <div class="pmeta">oidomerchantstreet · 장면 14개 (webp 14 / jpg 0) · 191MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">오이도 상가거리<div class="tmeta">oidomerchantstreet · 투어 32 · 장면 14</div></td>
+<td><a href="https://look360.kr/vr/oidomerchantstreet/oidomerchantstreet/577" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/oidomerchantstreet/oidomerchantstreet/577</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p36">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="36"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 오이도 선착장 <span class="pid">place 36</span></h2>
+  <div class="pmeta">oidodock · 장면 6개 (webp 6 / jpg 0) · 59MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">오이도 선착장<div class="tmeta">oidodock · 투어 33 · 장면 6</div></td>
+<td><a href="https://look360.kr/vr/oidodock/oidodock/580" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/oidodock/oidodock/580</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p37">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="37"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 오이도 해안로 <span class="pid">place 37</span></h2>
+  <div class="pmeta">oidoshore · 장면 34개 (webp 34 / jpg 0) · 382MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">오이도 해안로<div class="tmeta">oidoshore · 투어 34 · 장면 34</div></td>
+<td><a href="https://look360.kr/vr/oidoshore/oidoshore/586" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/oidoshore/oidoshore/586</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p38">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="38"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 명동거리 <span class="pid">place 38</span></h2>
+  <div class="pmeta">myeongdongstreet · 장면 14개 (webp 14 / jpg 0) · 299MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">명동거리<div class="tmeta">myeongdongstreet · 투어 35 · 장면 14</div></td>
+<td><a href="https://look360.kr/vr/myeongdongstreet/myeongdongstreet/620" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/myeongdongstreet/myeongdongstreet/620</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p39">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="39"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 샘골로 <span class="pid">place 39</span></h2>
+  <div class="pmeta">samgolstreet · 장면 21개 (webp 21 / jpg 0) · 316MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">샘골로<div class="tmeta">samgolstreet · 투어 36 · 장면 21</div></td>
+<td><a href="https://look360.kr/vr/samgolstreet/samgolstreet/634" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/samgolstreet/samgolstreet/634</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="warn" id="p40">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="40"> 검수완료</label>
+  <h2><span class="badge b-warn">🟡</span> 안산 어린이 교통안전 체험장 <span class="pid">place 40</span></h2>
+  <div class="pmeta">ansanchildtrafficmuseum · 장면 2개 (webp 2 / jpg 0) · 30MB · 투어 1개
+   · <b class="warn">장소 숨김</b></div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">안산 어린이 교통안전 체험장<div class="tmeta">ansanchildtrafficmuseum · 투어 37 · 장면 2</div></td>
+<td><a href="https://look360.kr/vr/ansanchildtrafficmuseum/ansanchildtrafficmuseum/655" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/ansanchildtrafficmuseum/ansanchildtrafficmuseum/655</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr></tbody></table>
+</section><section class="place" data-lvl="err" id="p41">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="41"> 검수완료</label>
+  <h2><span class="badge b-err">🔴</span> 안산패션타운 <span class="pid">place 41</span></h2>
+  <div class="pmeta">ansanfashiontown · 장면 20개 (webp 18 / jpg 2) · 272MB · 투어 1개
+  </div>
+  <ul class="notes place-notes"><li class="n-err">장면 4(id 661) — DB 행만 있고 S3 폴더 없음</li><li class="n-err">장면 19(id 674) — DB 행만 있고 S3 폴더 없음</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">안산패션타운<div class="tmeta">ansanfashiontown · 투어 38 · 장면 18</div></td>
+<td><a href="https://look360.kr/vr/ansanfashiontown/ansanfashiontown/657" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/ansanfashiontown/ansanfashiontown/657</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="err" id="p42">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="42"> 검수완료</label>
+  <h2><span class="badge b-err">🔴</span> ERICA 대학로 <span class="pid">place 42</span></h2>
+  <div class="pmeta">ericastreet · 장면 42개 (webp 41 / jpg 1) · 644MB · 투어 1개
+  </div>
+  <ul class="notes place-notes"><li class="n-err">장면 28(id 705) — DB 행만 있고 S3 폴더 없음</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">ERICA 대학로<div class="tmeta">ericastreet · 투어 39 · 장면 41</div></td>
+<td><a href="https://look360.kr/vr/ericastreet/ericastreet/677" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/ericastreet/ericastreet/677</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="err" id="p43">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="43"> 검수완료</label>
+  <h2><span class="badge b-err">🔴</span> 안산가구문화거리 <span class="pid">place 43</span></h2>
+  <div class="pmeta">ansanfurniturestreet · 장면 33개 (webp 30 / jpg 3) · 464MB · 투어 1개
+  </div>
+  <ul class="notes place-notes"><li class="n-err">장면 12(id 773) — DB 행만 있고 S3 폴더 없음</li><li class="n-err">장면 26(id 788) — DB 행만 있고 S3 폴더 없음</li><li class="n-err">장면 29(id 791) — DB 행만 있고 S3 폴더 없음</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">안산가구문화거리<div class="tmeta">ansanfurniturestreet · 투어 43 · 장면 30</div></td>
+<td><a href="https://look360.kr/vr/ansanfurniturestreet/ansanfurniturestreet/763" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/ansanfurniturestreet/ansanfurniturestreet/763</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p44">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="44"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 상록수체육관 <span class="pid">place 44</span></h2>
+  <div class="pmeta">sangroksugym · 장면 6개 (webp 6 / jpg 0) · 81MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">상록수체육관<div class="tmeta">sangroksugym · 투어 42 · 장면 6</div></td>
+<td><a href="https://look360.kr/vr/sangroksugym/sangroksugym/757" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/sangroksugym/sangroksugym/757</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="err" id="p45">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="45"> 검수완료</label>
+  <h2><span class="badge b-err">🔴</span> 안산호수공원 <span class="pid">place 45</span></h2>
+  <div class="pmeta">ansan_lakepark · 장면 31개 (webp 30 / jpg 1) · 454MB · 투어 1개
+  </div>
+  <ul class="notes place-notes"><li class="n-err">장면 21(id 739) — DB 행만 있고 S3 폴더 없음</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">안산호수공원<div class="tmeta">ansan_lakepark · 투어 40 · 장면 26</div></td>
+<td><a href="https://look360.kr/vr/ansan_lakepark/ansan_lakepark/719" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/ansan_lakepark/ansan_lakepark/719</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p46">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="46"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 보라매공원 <span class="pid">place 46</span></h2>
+  <div class="pmeta">boramaepark · 장면 7개 (webp 7 / jpg 0) · 107MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">보라매공원<div class="tmeta">boramaepark · 투어 41 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/boramaepark/boramaepark/750" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/boramaepark/boramaepark/750</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p47">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="47"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 수원역 거리 <span class="pid">place 47</span></h2>
+  <div class="pmeta">suwontrainstationstreet · 장면 18개 (webp 18 / jpg 0) · 291MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">수원역거리<div class="tmeta">suwontrainstationstreet · 투어 44 · 장면 18</div></td>
+<td><a href="https://look360.kr/vr/suwontrainstationstreet/suwontrainstationstreet/813" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/suwontrainstationstreet/suwontrainstationstreet/813</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="info" id="p48">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="48"> 검수완료</label>
+  <h2><span class="badge b-info">ℹ️</span> [경기관광공사]행궁동 공방거리(팔달로) <span class="pid">place 48</span></h2>
+  <div class="pmeta">suwonpaldalro · 장면 18개 (webp 18 / jpg 0) · 272MB · 투어 2개
+  </div>
+  <ul class="notes place-notes"><li class="n-info">비정형 타일 규격: 장소루트 mres_</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">[경기관광공사]행궁동 공방거리(팔달로)<div class="tmeta">suwonpaldalro · 투어 45 · 장면 18</div></td>
+<td><a href="https://look360.kr/vr/suwonpaldalro/suwonpaldalro/833" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/suwonpaldalro/suwonpaldalro/833</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">2018 경기남부 VR 코스 수원/오산편<div class="tmeta">2018_ggtour_suwon_osan_course · 투어 1169 · 장면 19</div></td>
+<td><a href="https://look360.kr/vr/suwonpaldalro/2018_ggtour_suwon_osan_course/840" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/suwonpaldalro/2018_ggtour_suwon_osan_course/840</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p49">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="49"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 각골공원 <span class="pid">place 49</span></h2>
+  <div class="pmeta">gakgolpark · 장면 19개 (webp 19 / jpg 0) · 304MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">각골공원<div class="tmeta">gakgolpark · 투어 46 · 장면 19</div></td>
+<td><a href="https://look360.kr/vr/gakgolpark/gakgolpark/832" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/gakgolpark/gakgolpark/832</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p50">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="50"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 성안마을 강풀만화거리 <span class="pid">place 50</span></h2>
+  <div class="pmeta">gangpulstreet · 장면 66개 (webp 66 / jpg 0) · 1,041MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">성안마을 강풀만화거리<div class="tmeta">gangpulstreet · 투어 47 · 장면 66</div></td>
+<td><a href="https://look360.kr/vr/gangpulstreet/gangpulstreet/851" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/gangpulstreet/gangpulstreet/851</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="err" id="p51">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="51"> 검수완료</label>
+  <h2><span class="badge b-err">🔴</span> 대부바다향기테마파크_안산락페스티벌 <span class="pid">place 51</span></h2>
+  <div class="pmeta">place51 · 장면 23개 (webp 23 / jpg 0) · 327MB · 투어 1개
+  </div>
+  <ul class="notes place-notes"><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 0 · 453파일 9.6MB</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">대부바다향기테마파크_안산락페스티벌<div class="tmeta">valleyrockfestival · 투어 48 · 장면 23</div></td>
+<td><a href="https://look360.kr/vr/place51/valleyrockfestival/939" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/place51/valleyrockfestival/939</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="err" id="p52">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="52"> 검수완료</label>
+  <h2><span class="badge b-err">🔴</span> 보정동 카페거리 <span class="pid">place 52</span></h2>
+  <div class="pmeta">bojungcafestreet · 장면 124개 (webp 122 / jpg 2) · 2,121MB · 투어 2개
+  </div>
+  <ul class="notes place-notes"><li class="n-err">장면 105(id 1043) — DB 행만 있고 S3 폴더 없음</li><li class="n-err">장면 114(id 1052) — DB 행만 있고 S3 폴더 없음</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">보정동 카페거리<div class="tmeta">bojung_cafestreet · 투어 50 · 장면 57</div></td>
+<td><a href="https://look360.kr/vr/bojungcafestreet/bojung_cafestreet/940" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/bojungcafestreet/bojung_cafestreet/940</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">보정동 카페거리(야간)<div class="tmeta">bojung_cafestreet_night · 투어 51 · 장면 65</div></td>
+<td><a href="https://look360.kr/vr/bojungcafestreet/bojung_cafestreet_night/997" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/bojungcafestreet/bojung_cafestreet_night/997</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p53">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="53"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 압구정 로데오거리 <span class="pid">place 53</span></h2>
+  <div class="pmeta">apgujeong_rodeo · 장면 40개 (webp 40 / jpg 0) · 712MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">압구정 로데오거리<div class="tmeta">apgujeong_rodeo_street · 투어 52 · 장면 40</div></td>
+<td><a href="https://look360.kr/vr/apgujeong_rodeo/apgujeong_rodeo_street/1063" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/apgujeong_rodeo/apgujeong_rodeo_street/1063</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p54">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="54"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 청담패션거리 <span class="pid">place 54</span></h2>
+  <div class="pmeta">cheongdam_fashion · 장면 47개 (webp 47 / jpg 0) · 846MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">청담 패션거리<div class="tmeta">chungdam_fashion_street · 투어 53 · 장면 47</div></td>
+<td><a href="https://look360.kr/vr/cheongdam_fashion/chungdam_fashion_street/1150" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/cheongdam_fashion/chungdam_fashion_street/1150</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="err" id="p55">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="55"> 검수완료</label>
+  <h2><span class="badge b-err">🔴</span> 범계역 번화가 <span class="pid">place 55</span></h2>
+  <div class="pmeta">beomgye_downtown · 장면 73개 (webp 71 / jpg 2) · 1,114MB · 투어 1개
+  </div>
+  <ul class="notes place-notes"><li class="n-err">장면 11(id 1161) — DB 행만 있고 S3 폴더 없음</li><li class="n-err">장면 67(id 1217) — DB 행만 있고 S3 폴더 없음</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">범계역 번화가<div class="tmeta">beomgye_downtown · 투어 58 · 장면 71</div></td>
+<td><a href="https://look360.kr/vr/beomgye_downtown/beomgye_downtown/1220" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/beomgye_downtown/beomgye_downtown/1220</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p56">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="56"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 안양우편집중국 <span class="pid">place 56</span></h2>
+  <div class="pmeta">anyangpostoffice · 장면 3개 (webp 3 / jpg 0) · 47MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">안양우편집중국<div class="tmeta">anyangpostoffice · 투어 57 · 장면 3</div></td>
+<td><a href="https://look360.kr/vr/anyangpostoffice/anyangpostoffice/1232" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/anyangpostoffice/anyangpostoffice/1232</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="err" id="p57">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="57"> 검수완료</label>
+  <h2><span class="badge b-err">🔴</span> 안양시청 <span class="pid">place 57</span></h2>
+  <div class="pmeta">anyangcityhall · 장면 6개 (webp 5 / jpg 1) · 82MB · 투어 1개
+  </div>
+  <ul class="notes place-notes"><li class="n-err">장면 4(id 1228) — DB 행만 있고 S3 폴더 없음</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">안양시청<div class="tmeta">anyangcityhall · 투어 56 · 장면 5</div></td>
+<td><a href="https://look360.kr/vr/anyangcityhall/anyangcityhall/1226" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/anyangcityhall/anyangcityhall/1226</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p58">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="58"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 안양청소년수련관 <span class="pid">place 58</span></h2>
+  <div class="pmeta">anyangyouthtrainingcenter · 장면 7개 (webp 7 / jpg 0) · 110MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">안양청소년수련관<div class="tmeta">anyangyouthtrainingcenter · 투어 55 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/anyangyouthtrainingcenter/anyangyouthtrainingcenter/1239" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/anyangyouthtrainingcenter/anyangyouthtrainingcenter/1239</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p59">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="59"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 안양석수체육공원 <span class="pid">place 59</span></h2>
+  <div class="pmeta">suksugym · 장면 18개 (webp 18 / jpg 0) · 241MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">안양석수체육공원<div class="tmeta">suksugym · 투어 54 · 장면 18</div></td>
+<td><a href="https://look360.kr/vr/suksugym/suksugym/1256" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/suksugym/suksugym/1256</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p60">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="60"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> [이천농촌나드리] 하늘빛농원 <span class="pid">place 60</span></h2>
+  <div class="pmeta">2000green_haneullongwon · 장면 4개 (webp 4 / jpg 0) · 54MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">하늘빛농원<div class="tmeta">haneullongwon · 투어 969 · 장면 3</div></td>
+<td><a href="https://look360.kr/vr/2000green_haneullongwon/haneullongwon/7683" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/2000green_haneullongwon/haneullongwon/7683</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p61">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="61"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> [이천농촌나드리] 치킨대학 <span class="pid">place 61</span></h2>
+  <div class="pmeta">2000green_ckuniversity · 장면 3개 (webp 3 / jpg 0) · 29MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">치킨대학<div class="tmeta">ckuniversity · 투어 973 · 장면 3</div></td>
+<td><a href="https://look360.kr/vr/2000green_ckuniversity/ckuniversity/7669" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/2000green_ckuniversity/ckuniversity/7669</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p62">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="62"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 성남중앙공원 <span class="pid">place 62</span></h2>
+  <div class="pmeta">sungnamcentralpark · 장면 29개 (webp 29 / jpg 0) · 418MB · 투어 2개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">성남중앙공원<div class="tmeta">sungnamcentralpark · 투어 59 · 장면 24</div></td>
+<td><a href="https://look360.kr/vr/sungnamcentralpark/sungnamcentralpark/1258" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/sungnamcentralpark/sungnamcentralpark/1258</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">2007 성남중앙공원<div class="tmeta">200703 · 투어 868 · 장면 5</div></td>
+<td><a href="https://look360.kr/vr/sungnamcentralpark/200703/6528" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/sungnamcentralpark/200703/6528</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p63">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="63"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 안중근의사기념관 <span class="pid">place 63</span></h2>
+  <div class="pmeta">ahnjunggeun · 장면 90개 (webp 90 / jpg 0) · 1,225MB · 투어 2개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">안중근의사기념관(~2016.09)<div class="tmeta">ahnjunggeun_201604 · 투어 61 · 장면 34</div></td>
+<td><a href="https://look360.kr/vr/ahnjunggeun/ahnjunggeun_201604/1315" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/ahnjunggeun/ahnjunggeun_201604/1315</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">안중근의사기념관(2016.10~<div class="tmeta">www_ahnjunggeun_or_kr · 투어 150 · 장면 61</div></td>
+<td><a href="https://look360.kr/vr/ahnjunggeun/www_ahnjunggeun_or_kr/3527" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/ahnjunggeun/www_ahnjunggeun_or_kr/3527</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p64">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="64"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 글로벌뮤직실용음악학원 <span class="pid">place 64</span></h2>
+  <div class="pmeta">global-music · 장면 18개 (webp 18 / jpg 0) · 209MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">글로벌뮤직실용음악학원<div class="tmeta">globalmusic · 투어 65 · 장면 18</div></td>
+<td><a href="https://look360.kr/vr/global-music/globalmusic/1338" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/global-music/globalmusic/1338</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="warn" id="p65">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="65"> 검수완료</label>
+  <h2><span class="badge b-warn">🟡</span> 서울블록체인지원센터 <span class="pid">place 65</span></h2>
+  <div class="pmeta">bccseoul · 장면 30개 (webp 30 / jpg 0) · 364MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">서울블록체인지원센터<div class="tmeta">bccseoul · 투어 1903 · 장면 30</div></td>
+<td><a href="https://look360.kr/vr/bccseoul/bccseoul/22037" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/bccseoul/bccseoul/22037</div></td>
+<td><ul class="notes"><li class="n-warn">xml_creation_lock=1 (재생성 잠금)</li><li class="n-info">장면 custom_xml_text 1건</li></ul></td></tr></tbody></table>
+</section><section class="place" data-lvl="warn" id="p66">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="66"> 검수완료</label>
+  <h2><span class="badge b-warn">🟡</span> 한국기술교육대학교 <span class="pid">place 66</span></h2>
+  <div class="pmeta">koreatech · 장면 178개 (webp 178 / jpg 0) · 2,915MB · 투어 7개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">한국기술교육대학교(신입생용)<div class="tmeta">koreatech · 투어 1906 · 장면 60</div></td>
+<td><a href="https://look360.kr/vr/koreatech/koreatech/22059" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/koreatech/koreatech/22059</div></td>
+<td><ul class="notes"><li class="n-info">use_static_file=1 (파일 include 의존)</li></ul></td></tr><tr class="tour">
+<td class="tname">한국기술교육대학교 VR스토리<div class="tmeta">koreatech_vrstory · 투어 1915 · 장면 49</div></td>
+<td><a href="https://look360.kr/vr/koreatech/koreatech_vrstory/22200" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/koreatech/koreatech_vrstory/22200</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li><li class="n-info">장면 custom_xml_text 1건</li></ul></td></tr><tr class="tour">
+<td class="tname">한국기술교육대학교<div class="tmeta">koreatech_kr · 투어 1917 · 장면 74</div></td>
+<td><a href="https://look360.kr/vr/koreatech/koreatech_kr/22199" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/koreatech/koreatech_kr/22199</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li><li class="n-info">장면 custom_xml_text 22건</li></ul></td></tr><tr class="tour">
+<td class="tname">한국기술교육대학교<div class="tmeta">koreatech_kr_2022 · 투어 2457 · 장면 84</div></td>
+<td><a href="https://look360.kr/vr/koreatech/koreatech_kr_2022/22199" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/koreatech/koreatech_kr_2022/22199</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr><tr class="tour">
+<td class="tname">한국기술교육대학교<div class="tmeta">koreatech2022 · 투어 2459 · 장면 14</div></td>
+<td><a href="https://look360.kr/vr/koreatech/koreatech2022/29044" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/koreatech/koreatech2022/29044</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr><tr class="tour">
+<td class="tname">한국기술교육대학교(내부공유용VR)<div class="tmeta">koreatech2024 · 투어 2688 · 장면 35</div></td>
+<td><a href="https://look360.kr/vr/koreatech/koreatech2024/31749" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/koreatech/koreatech2024/31749</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr><tr class="tour">
+<td class="tname">한국기술교육대학교<div class="tmeta">koreatech_kr_2024 · 투어 2690 · 장면 99</div></td>
+<td><a href="https://look360.kr/vr/koreatech/koreatech_kr_2024/31749" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/koreatech/koreatech_kr_2024/31749</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="warn" id="p67">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="67"> 검수완료</label>
+  <h2><span class="badge b-warn">🟡</span> 용인시 동물보호센터 <span class="pid">place 67</span></h2>
+  <div class="pmeta">yonginanimal · 장면 21개 (webp 21 / jpg 0) · 307MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">용인시 동물보호센터<div class="tmeta">yonginanimal · 투어 1920 · 장면 18</div></td>
+<td><a href="https://look360.kr/vr/yonginanimal/yonginanimal/22252" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/yonginanimal/yonginanimal/22252</div></td>
+<td><ul class="notes"><li class="n-warn">xml_creation_lock=1 (재생성 잠금)</li><li class="n-info">장면 custom_xml_text 3건</li></ul></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p68">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="68"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 월미공원 <span class="pid">place 68</span></h2>
+  <div class="pmeta">wolmipark · 장면 85개 (webp 85 / jpg 0) · 1,515MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">월미공원<div class="tmeta">wolmipark · 투어 81 · 장면 85</div></td>
+<td><a href="https://look360.kr/vr/wolmipark/wolmipark/1856" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/wolmipark/wolmipark/1856</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p69">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="69"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 화도진공원 <span class="pid">place 69</span></h2>
+  <div class="pmeta">hwadojinpark · 장면 22개 (webp 22 / jpg 0) · 351MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">화도진공원<div class="tmeta">hwadojinpark · 투어 82 · 장면 22</div></td>
+<td><a href="https://look360.kr/vr/hwadojinpark/hwadojinpark/1941" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/hwadojinpark/hwadojinpark/1941</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p70">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="70"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 여월농업공원 <span class="pid">place 70</span></h2>
+  <div class="pmeta">yeowolpark · 장면 27개 (webp 27 / jpg 0) · 437MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">여월농업공원<div class="tmeta">yeowolpark · 투어 83 · 장면 27</div></td>
+<td><a href="https://look360.kr/vr/yeowolpark/yeowolpark/1963" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/yeowolpark/yeowolpark/1963</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p71">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="71"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 경인랜드 <span class="pid">place 71</span></h2>
+  <div class="pmeta">gyunginland · 장면 6개 (webp 6 / jpg 0) · 109MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">경인랜드<div class="tmeta">gyunginland · 투어 84 · 장면 6</div></td>
+<td><a href="https://look360.kr/vr/gyunginland/gyunginland/1989" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/gyunginland/gyunginland/1989</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p72">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="72"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 도당수목원 <span class="pid">place 72</span></h2>
+  <div class="pmeta">dodangsoomokwon · 장면 7개 (webp 7 / jpg 0) · 170MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">도당수목원<div class="tmeta">dodangforest · 투어 85 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/dodangsoomokwon/dodangforest/1996" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/dodangsoomokwon/dodangforest/1996</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p73">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="73"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 부천원미공원 <span class="pid">place 73</span></h2>
+  <div class="pmeta">wonmipark · 장면 22개 (webp 22 / jpg 0) · 444MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">부천원미공원<div class="tmeta">wonmipark · 투어 86 · 장면 22</div></td>
+<td><a href="https://look360.kr/vr/wonmipark/wonmipark/2003" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/wonmipark/wonmipark/2003</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p74">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="74"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 부천백만송이장미원 <span class="pid">place 74</span></h2>
+  <div class="pmeta">1millionrosegarden · 장면 63개 (webp 63 / jpg 0) · 1,257MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">부천백만송이장미원<div class="tmeta">rosepark · 투어 87 · 장면 63</div></td>
+<td><a href="https://look360.kr/vr/1millionrosegarden/rosepark/2025" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/1millionrosegarden/rosepark/2025</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p75">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="75"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 부천진달래동산 <span class="pid">place 75</span></h2>
+  <div class="pmeta">jindalaepark · 장면 17개 (webp 17 / jpg 0) · 381MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">부천진달래동산<div class="tmeta">jindalaepark · 투어 88 · 장면 17</div></td>
+<td><a href="https://look360.kr/vr/jindalaepark/jindalaepark/2088" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/jindalaepark/jindalaepark/2088</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p76">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="76"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 경인아라뱃길선상체험공원 <span class="pid">place 76</span></h2>
+  <div class="pmeta">shippark · 장면 13개 (webp 13 / jpg 0) · 157MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">경인아라뱃길선상체험공원<div class="tmeta">shippark · 투어 89 · 장면 12</div></td>
+<td><a href="https://look360.kr/vr/shippark/shippark/2106" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/shippark/shippark/2106</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p77">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="77"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 정서진 <span class="pid">place 77</span></h2>
+  <div class="pmeta">jungseojin · 장면 64개 (webp 64 / jpg 0) · 878MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">정서진<div class="tmeta">jungseojin · 투어 92 · 장면 35</div></td>
+<td><a href="https://look360.kr/vr/jungseojin/jungseojin/2118" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/jungseojin/jungseojin/2118</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p78">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="78"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 청라호수공원 <span class="pid">place 78</span></h2>
+  <div class="pmeta">chunglalakepark · 장면 75개 (webp 75 / jpg 0) · 1,067MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">청라호수공원<div class="tmeta">chunglalakepark · 투어 93 · 장면 75</div></td>
+<td><a href="https://look360.kr/vr/chunglalakepark/chunglalakepark/2182" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/chunglalakepark/chunglalakepark/2182</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="warn" id="p79">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="79"> 검수완료</label>
+  <h2><span class="badge b-warn">🟡</span> 충현박물관 <span class="pid">place 79</span></h2>
+  <div class="pmeta">chunghyeon_museum · 장면 3개 (webp 3 / jpg 0) · 55MB · 투어 1개
+   · <b class="warn">장소 숨김</b></div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">충현박물관<div class="tmeta">choonghyunmuseum · 투어 94 · 장면 3</div></td>
+<td><a href="https://look360.kr/vr/chunghyeon_museum/choonghyunmuseum/2257" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/chunghyeon_museum/choonghyunmuseum/2257</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p80">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="80"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 한내근린공원 <span class="pid">place 80</span></h2>
+  <div class="pmeta">hannaepark · 장면 73개 (webp 73 / jpg 0) · 1,314MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">한내근린공원<div class="tmeta">hannaepark · 투어 95 · 장면 73</div></td>
+<td><a href="https://look360.kr/vr/hannaepark/hannaepark/2260" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/hannaepark/hannaepark/2260</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p81">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="81"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 관악산생태공원 <span class="pid">place 81</span></h2>
+  <div class="pmeta">gwanakpark · 장면 11개 (webp 11 / jpg 0) · 235MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">관악산생태공원<div class="tmeta">gwanakpark · 투어 96 · 장면 11</div></td>
+<td><a href="https://look360.kr/vr/gwanakpark/gwanakpark/2333" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/gwanakpark/gwanakpark/2333</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p82">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="82"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 금천체육공원 <span class="pid">place 82</span></h2>
+  <div class="pmeta">geumchunpark · 장면 9개 (webp 9 / jpg 0) · 218MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">금천체육공원<div class="tmeta">geumchunsportspark · 투어 97 · 장면 9</div></td>
+<td><a href="https://look360.kr/vr/geumchunpark/geumchunsportspark/2344" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/geumchunpark/geumchunsportspark/2344</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="warn" id="p83">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="83"> 검수완료</label>
+  <h2><span class="badge b-warn">🟡</span> 독산자연공원 <span class="pid">place 83</span></h2>
+  <div class="pmeta">doksanpark · 장면 2개 (webp 2 / jpg 0) · 57MB · 투어 1개
+   · <b class="warn">장소 숨김</b></div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">독산자연공원<div class="tmeta">doksanpark · 투어 98 · 장면 2</div></td>
+<td><a href="https://look360.kr/vr/doksanpark/doksanpark/2353" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/doksanpark/doksanpark/2353</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p84">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="84"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 미추홀공원 <span class="pid">place 84</span></h2>
+  <div class="pmeta">michuholpark · 장면 90개 (webp 90 / jpg 0) · 1,570MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">미추홀공원<div class="tmeta">michuholpark · 투어 66 · 장면 90</div></td>
+<td><a href="https://look360.kr/vr/michuholpark/michuholpark/1356" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/michuholpark/michuholpark/1356</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p85">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="85"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 해돋이공원 <span class="pid">place 85</span></h2>
+  <div class="pmeta">haedoji · 장면 38개 (webp 38 / jpg 0) · 694MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">해돋이공원<div class="tmeta">haedojipark · 투어 67 · 장면 38</div></td>
+<td><a href="https://look360.kr/vr/haedoji/haedojipark/1446" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/haedoji/haedojipark/1446</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p86">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="86"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 논현근린공원 <span class="pid">place 86</span></h2>
+  <div class="pmeta">nonhyunpark · 장면 11개 (webp 11 / jpg 0) · 267MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">논현근린공원<div class="tmeta">nonhyunpark · 투어 68 · 장면 11</div></td>
+<td><a href="https://look360.kr/vr/nonhyunpark/nonhyunpark/1484" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/nonhyunpark/nonhyunpark/1484</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p87">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="87"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 논현포대근린공원 <span class="pid">place 87</span></h2>
+  <div class="pmeta">nhpdpark · 장면 63개 (webp 63 / jpg 0) · 1,284MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">논현포대근린공원<div class="tmeta">nhpdpark · 투어 69 · 장면 63</div></td>
+<td><a href="https://look360.kr/vr/nhpdpark/nhpdpark/1495" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/nhpdpark/nhpdpark/1495</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p88">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="88"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 늘솔길공원 <span class="pid">place 88</span></h2>
+  <div class="pmeta">neulsolgilpark · 장면 39개 (webp 39 / jpg 0) · 887MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">늘솔길공원<div class="tmeta">neulsolgilpark · 투어 70 · 장면 39</div></td>
+<td><a href="https://look360.kr/vr/neulsolgilpark/neulsolgilpark/1558" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/neulsolgilpark/neulsolgilpark/1558</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p89">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="89"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 호구포근린공원 <span class="pid">place 89</span></h2>
+  <div class="pmeta">hogoopopark · 장면 9개 (webp 9 / jpg 0) · 197MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">호구포근린공원<div class="tmeta">hogupopark · 투어 72 · 장면 9</div></td>
+<td><a href="https://look360.kr/vr/hogoopopark/hogupopark/1597" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/hogoopopark/hogupopark/1597</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p90">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="90"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 의릉 <span class="pid">place 90</span></h2>
+  <div class="pmeta">eureung · 장면 37개 (webp 37 / jpg 0) · 827MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">의릉<div class="tmeta">euireung · 투어 73 · 장면 37</div></td>
+<td><a href="https://look360.kr/vr/eureung/euireung/1606" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/eureung/euireung/1606</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p91">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="91"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 중랑캠핑숲 <span class="pid">place 91</span></h2>
+  <div class="pmeta">joonglangcamping · 장면 56개 (webp 56 / jpg 0) · 1,246MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">중랑캠핑숲<div class="tmeta">joonglangcamping · 투어 74 · 장면 56</div></td>
+<td><a href="https://look360.kr/vr/joonglangcamping/joonglangcamping/1643" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/joonglangcamping/joonglangcamping/1643</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p92">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="92"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 북서울꿈의숲 <span class="pid">place 92</span></h2>
+  <div class="pmeta">dreamforest · 장면 70개 (webp 70 / jpg 0) · 1,201MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">북서울꿈의숲<div class="tmeta">dreamforest · 투어 75 · 장면 70</div></td>
+<td><a href="https://look360.kr/vr/dreamforest/dreamforest/1699" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/dreamforest/dreamforest/1699</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="err" id="p93">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="93"> 검수완료</label>
+  <h2><span class="badge b-err">🔴</span> 서울창포원 <span class="pid">place 93</span></h2>
+  <div class="pmeta">changpowon · 장면 28개 (webp 28 / jpg 0) · 480MB · 투어 1개
+  </div>
+  <ul class="notes place-notes"><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 29 · 553파일 23.0MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 30 · 553파일 22.6MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 31 · 553파일 22.1MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 32 · 553파일 20.2MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 33 · 553파일 22.5MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 34 · 553파일 25.4MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 35 · 553파일 19.0MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 36 · 553파일 19.8MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 37 · 553파일 22.4MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 38 · 553파일 20.4MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 39 · 553파일 25.0MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 40 · 553파일 19.7MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 41 · 553파일 21.8MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 42 · 553파일 18.6MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 43 · 553파일 19.1MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 44 · 553파일 12.6MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 45 · 553파일 16.5MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 46 · 553파일 19.4MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 47 · 553파일 26.3MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 48 · 553파일 26.6MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 49 · 553파일 24.9MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 50 · 553파일 20.3MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 51 · 553파일 16.4MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 52 · 553파일 17.9MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 53 · 553파일 20.7MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 54 · 553파일 22.0MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 55 · 553파일 21.0MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 56 · 553파일 21.5MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 57 · 553파일 20.0MB</li><li class="n-err">🔴 XML 이 참조하는데 DB 행 없음 — 장면 58 · 553파일 15.0MB</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">서울창포원<div class="tmeta">changpowon · 투어 77 · 장면 28</div></td>
+<td><a href="https://look360.kr/vr/changpowon/changpowon/1769" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/changpowon/changpowon/1769</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p94">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="94"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 능허대공원 <span class="pid">place 94</span></h2>
+  <div class="pmeta">neungheopark · 장면 25개 (webp 25 / jpg 0) · 601MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">능허대공원<div class="tmeta">neungheopark · 투어 78 · 장면 24</div></td>
+<td><a href="https://look360.kr/vr/neungheopark/neungheopark/1797" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/neungheopark/neungheopark/1797</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p95">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="95"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 인천광역시립박물관 <span class="pid">place 95</span></h2>
+  <div class="pmeta">incheonmuseum · 장면 6개 (webp 6 / jpg 0) · 121MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">인천광역시립박물관<div class="tmeta">incheonmuseum · 투어 79 · 장면 6</div></td>
+<td><a href="https://look360.kr/vr/incheonmuseum/incheonmuseum/1824" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/incheonmuseum/incheonmuseum/1824</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p96">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="96"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 인천상륙작전기념탑공원 <span class="pid">place 96</span></h2>
+  <div class="pmeta">icsrjjgnt_park · 장면 28개 (webp 28 / jpg 0) · 508MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">인천상륙작전기념탑공원<div class="tmeta">icsrjjgnt_park · 투어 80 · 장면 28</div></td>
+<td><a href="https://look360.kr/vr/icsrjjgnt_park/icsrjjgnt_park/1828" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/icsrjjgnt_park/icsrjjgnt_park/1828</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p97">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="97"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 잇초메 <span class="pid">place 97</span></h2>
+  <div class="pmeta">itchome · 장면 2개 (webp 2 / jpg 0) · 33MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">잇초메<div class="tmeta">itchome · 투어 100 · 장면 2</div></td>
+<td><a href="https://look360.kr/vr/itchome/itchome/2355" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/itchome/itchome/2355</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p98">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="98"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 하노이별 건대점 <span class="pid">place 98</span></h2>
+  <div class="pmeta">hanoistarg · 장면 4개 (webp 4 / jpg 0) · 68MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">하노이별 건대점<div class="tmeta">hanoistarg · 투어 101 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/hanoistarg/hanoistarg/2356" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/hanoistarg/hanoistarg/2356</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="ok" id="p99">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="99"> 검수완료</label>
+  <h2><span class="badge b-ok">✅</span> 조훈치과의원 <span class="pid">place 99</span></h2>
+  <div class="pmeta">dentalparadise · 장면 10개 (webp 10 / jpg 0) · 163MB · 투어 1개
+  </div>
+  <div class="ok">장소 수준 특이사항 없음 — 정상</div>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">조훈치과의원<div class="tmeta">dentalparadise · 투어 102 · 장면 9</div></td>
+<td><a href="https://look360.kr/vr/dentalparadise/dentalparadise/2362" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/dentalparadise/dentalparadise/2362</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section><section class="place" data-lvl="warn" id="p100">
+<header>
+  <label class="chk"><input type="checkbox" data-pid="100"> 검수완료</label>
+  <h2><span class="badge b-warn">🟡</span> (주)인디스팟 <span class="pid">place 100</span></h2>
+  <div class="pmeta">indyspot · 장면 570개 (webp 569 / jpg 1) · 8,212MB · 투어 66개
+  </div>
+  <ul class="notes place-notes"><li class="n-warn">장면 81(id 6105) — 타일 0장이라 변환 대상 아님</li><li class="n-info">비정형 타일 규격: 면폴더 직접 · 플랫 타일(면글자 없음)</li><li class="n-info">flat 장면 34개</li></ul>
+</header>
+<table><thead><tr><th>투어</th><th>링크</th><th>특이사항</th></tr></thead><tbody><tr class="tour">
+<td class="tname">(주)인디스팟 사무실 전경<div class="tmeta">indyspot · 투어 103 · 장면 3</div></td>
+<td><a href="https://look360.kr/vr/indyspot/indyspot/2433" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/indyspot/2433</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">사무엘 개인공간<div class="tmeta">ssam · 투어 104 · 장면 1</div></td>
+<td><a href="https://look360.kr/vr/indyspot/ssam/2373" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/ssam/2373</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">(주)인디스팟<div class="tmeta">indyspot_member · 투어 118 · 장면 8</div></td>
+<td><a href="https://look360.kr/vr/indyspot/indyspot_member/2521" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/indyspot_member/2521</div></td>
+<td><ul class="notes"><li class="n-info">장면 custom_xml_text 1건</li></ul></td></tr><tr class="tour">
+<td class="tname">2017경기관광박람회 전시예상도<div class="tmeta">2017tourexpo · 투어 289 · 장면 1</div></td>
+<td><a href="https://look360.kr/vr/indyspot/2017tourexpo/4085" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/2017tourexpo/4085</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">고공VR Test<div class="tmeta">gogong · 투어 294 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/indyspot/gogong/4103" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/gogong/4103</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">김상욱 추억의 VR여행<div class="tmeta">yangjae_room · 투어 811 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/indyspot/yangjae_room/5992" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/yangjae_room/5992</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr><tr class="tour">
+<td class="tname">옐몬공연 VR<div class="tmeta">yellowmonster · 투어 815 · 장면 12</div></td>
+<td><a href="https://look360.kr/vr/indyspot/yellowmonster/6043" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/yellowmonster/6043</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr><tr class="tour">
+<td class="tname">2015 청년창업사관학교 실리콘밸리 미국연수<div class="tmeta">siliconvalley_2015 · 투어 816 · 장면 50</div></td>
+<td><a href="https://look360.kr/vr/indyspot/siliconvalley_2015/6060" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/siliconvalley_2015/6060</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">경기모바일과학고등학교<div class="tmeta">gms_hs · 투어 817 · 장면 3</div></td>
+<td><a href="https://look360.kr/vr/indyspot/gms_hs/6057" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/gms_hs/6057</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">청창사 제5기 졸업식<div class="tmeta">start_sbc · 투어 818 · 장면 34</div></td>
+<td><a href="https://look360.kr/vr/indyspot/start_sbc/6137" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/start_sbc/6137</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">Flat 파노라마 테스트<div class="tmeta">flatpano_test · 투어 827 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/indyspot/flatpano_test/6209" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/flatpano_test/6209</div></td>
+<td><ul class="notes"><li class="n-warn">xml_creation_lock=1 (재생성 잠금)</li></ul></td></tr><tr class="tour">
+<td class="tname">cylinder 파노라마 테스트<div class="tmeta">cylinderpano_test · 투어 830 · 장면 1</div></td>
+<td><a href="https://look360.kr/vr/indyspot/cylinderpano_test/6213" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/cylinderpano_test/6213</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr><tr class="tour">
+<td class="tname">(주)인디스팟_단국대사무실<div class="tmeta">indyspot_dku · 투어 992 · 장면 3</div></td>
+<td><a href="https://look360.kr/vr/indyspot/indyspot_dku/7801" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/indyspot_dku/7801</div></td>
+<td><ul class="notes"><li class="n-info">커스텀 XML 투어</li><li class="n-info">use_static_file=1 (파일 include 의존)</li></ul></td></tr><tr class="tour">
+<td class="tname">차량VR장치 1차 테스트<div class="tmeta">car_panohead_test · 투어 1780 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/indyspot/car_panohead_test/19612" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/car_panohead_test/19612</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">차량VR장치 2차 테스트<div class="tmeta">car_panohead_test2 · 투어 1781 · 장면 3</div></td>
+<td><a href="https://look360.kr/vr/indyspot/car_panohead_test2/19617" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/car_panohead_test2/19617</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">서울남산타워<div class="tmeta">seoultower · 투어 1857 · 장면 1</div></td>
+<td><a href="https://look360.kr/vr/indyspot/seoultower/20610" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/seoultower/20610</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">단국대학교 글로컬산학협력관 사무실 전경<div class="tmeta">indyspot_dku_213 · 투어 1925 · 장면 2</div></td>
+<td><a href="https://look360.kr/vr/indyspot/indyspot_dku_213/22298" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/indyspot_dku_213/22298</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">VR 갤러리<div class="tmeta">vrgallery · 투어 1936 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/indyspot/vrgallery/22506" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/vrgallery/22506</div></td>
+<td><ul class="notes"><li class="n-info">커스텀 XML 투어</li><li class="n-info">use_static_file=1 (파일 include 의존)</li><li class="n-warn">xml_creation_lock=1 (재생성 잠금)</li><li class="n-info">장면 custom_xml_text 1건</li></ul></td></tr><tr class="tour">
+<td class="tname">텅바이몽 VR 전시회<div class="tmeta">bymong_vrgallery · 투어 1940 · 장면 1</div></td>
+<td><a href="https://look360.kr/vr/indyspot/bymong_vrgallery/22612" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/bymong_vrgallery/22612</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">단국대학교 N산학프로젝트(인디스팟)<div class="tmeta">nproject_2021 · 투어 2222 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/indyspot/nproject_2021/25124" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/nproject_2021/25124</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr><tr class="tour">
+<td class="tname">N 프로젝트<div class="tmeta">NPROJECT · 투어 2244 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/indyspot/NPROJECT/25124" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/NPROJECT/25124</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr><tr class="tour">
+<td class="tname">213호 사무실<div class="tmeta">213 · 투어 2446 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/indyspot/213/28930" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/213/28930</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr><tr class="tour">
+<td class="tname">405호<div class="tmeta">405 · 투어 2447 · 장면 2</div></td>
+<td><a href="https://look360.kr/vr/indyspot/405/28934" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/405/28934</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr><tr class="tour">
+<td class="tname">주식회사 인디스팟 창고<div class="tmeta">ksw · 투어 2450 · 장면 2</div></td>
+<td><a href="https://look360.kr/vr/indyspot/ksw/28969" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/ksw/28969</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">Kay Park 작가 전시회<div class="tmeta">mandalacat · 투어 2529 · 장면 32</div></td>
+<td><a href="https://look360.kr/vr/indyspot/mandalacat/29315" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/mandalacat/29315</div></td>
+<td><ul class="notes"><li class="n-info">커스텀 XML 투어</li><li class="n-info">use_static_file=1 (파일 include 의존)</li><li class="n-warn">xml_creation_lock=1 (재생성 잠금)</li><li class="n-info">장면 custom_xml_text 4건</li></ul></td></tr><tr class="tour">
+<td class="tname">제1회 인디스팟 문화의 날<div class="tmeta">1st_indy_culture_day · 투어 2594 · 장면 10</div></td>
+<td><a href="https://look360.kr/vr/indyspot/1st_indy_culture_day/30018" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/1st_indy_culture_day/30018</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">영월 장릉<div class="tmeta">ywjangneung · 투어 2603 · 장면 2</div></td>
+<td><a href="https://look360.kr/vr/indyspot/ywjangneung/30167" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/ywjangneung/30167</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">봉한별 테스트 투어<div class="tmeta">bb · 투어 2661 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/indyspot/bb/2371" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/bb/2371</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">[전쟁박물관]6.25전쟁실<div class="tmeta">war_meseum_test · 투어 2687 · 장면 2</div></td>
+<td><a href="https://look360.kr/vr/indyspot/war_meseum_test/31748" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/war_meseum_test/31748</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">아웃사이더 동아리방(2025.06)<div class="tmeta">hufs_outsider_202506 · 투어 2766 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/indyspot/hufs_outsider_202506/32283" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/hufs_outsider_202506/32283</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">Insta360 X5 Test<div class="tmeta">insta360_x5_test · 투어 2769 · 장면 3</div></td>
+<td><a href="https://look360.kr/vr/indyspot/insta360_x5_test/32327" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/insta360_x5_test/32327</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">2025 단국산학아카데미<div class="tmeta">2025_dankook_nproject · 투어 2771 · 장면 5</div></td>
+<td><a href="https://look360.kr/vr/indyspot/2025_dankook_nproject/32345" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/2025_dankook_nproject/32345</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">동국대학교<div class="tmeta">dongguk_univ · 투어 2773 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/indyspot/dongguk_univ/32358" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/dongguk_univ/32358</div></td>
+<td><ul class="notes"><li class="n-warn">숨김 투어(hidden=1)</li></ul></td></tr><tr class="tour">
+<td class="tname">앰배서더서울풀만호텔<div class="tmeta">ambassador_seoul · 투어 2774 · 장면 3</div></td>
+<td><a href="https://look360.kr/vr/indyspot/ambassador_seoul/32363" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/ambassador_seoul/32363</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">장충단공원<div class="tmeta">jangchungdan_park · 투어 2775 · 장면 12</div></td>
+<td><a href="https://look360.kr/vr/indyspot/jangchungdan_park/32366" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/jangchungdan_park/32366</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">국립극장<div class="tmeta">ntok · 투어 2776 · 장면 9</div></td>
+<td><a href="https://look360.kr/vr/indyspot/ntok/32377" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/ntok/32377</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">N서울타워<div class="tmeta">nseoultower_2025 · 투어 2777 · 장면 15</div></td>
+<td><a href="https://look360.kr/vr/indyspot/nseoultower_2025/32386" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/nseoultower_2025/32386</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">그랜드하얏트서울<div class="tmeta">grandhyatt_seoul · 투어 2778 · 장면 5</div></td>
+<td><a href="https://look360.kr/vr/indyspot/grandhyatt_seoul/32401" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/grandhyatt_seoul/32401</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">경리단길<div class="tmeta">gyeongnidan_street · 투어 2779 · 장면 10</div></td>
+<td><a href="https://look360.kr/vr/indyspot/gyeongnidan_street/32406" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/gyeongnidan_street/32406</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">종묘<div class="tmeta">jongmyo · 투어 2780 · 장면 9</div></td>
+<td><a href="https://look360.kr/vr/indyspot/jongmyo/32418" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/jongmyo/32418</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">광장시장<div class="tmeta">gjmarket · 투어 2781 · 장면 10</div></td>
+<td><a href="https://look360.kr/vr/indyspot/gjmarket/32427" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/gjmarket/32427</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">동대문디자인플라자<div class="tmeta">ddp · 투어 2782 · 장면 8</div></td>
+<td><a href="https://look360.kr/vr/indyspot/ddp/32437" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/ddp/32437</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">남산골한옥마을<div class="tmeta">namsangol_hanok_village · 투어 2783 · 장면 14</div></td>
+<td><a href="https://look360.kr/vr/indyspot/namsangol_hanok_village/32446" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/namsangol_hanok_village/32446</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">명동성당<div class="tmeta">mdsd · 투어 2784 · 장면 6</div></td>
+<td><a href="https://look360.kr/vr/indyspot/mdsd/32460" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/mdsd/32460</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">명동거리<div class="tmeta">myeongdong_street · 투어 2785 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/indyspot/myeongdong_street/32466" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/myeongdong_street/32466</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">운현궁<div class="tmeta">unhyeongung · 투어 2790 · 장면 9</div></td>
+<td><a href="https://look360.kr/vr/indyspot/unhyeongung/32504" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/unhyeongung/32504</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">북촌한옥마을<div class="tmeta">bukchon_hanok_village · 투어 2791 · 장면 13</div></td>
+<td><a href="https://look360.kr/vr/indyspot/bukchon_hanok_village/32513" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/bukchon_hanok_village/32513</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">마로니에공원<div class="tmeta">marronnier_park · 투어 2792 · 장면 6</div></td>
+<td><a href="https://look360.kr/vr/indyspot/marronnier_park/32524" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/marronnier_park/32524</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">창덕궁<div class="tmeta">changdeokgung · 투어 2793 · 장면 15</div></td>
+<td><a href="https://look360.kr/vr/indyspot/changdeokgung/32527" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/changdeokgung/32527</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">대학로거리<div class="tmeta">daehakro_street · 투어 2794 · 장면 11</div></td>
+<td><a href="https://look360.kr/vr/indyspot/daehakro_street/32567" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/daehakro_street/32567</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">국립현대미술관<div class="tmeta">mmca_seoul · 투어 2795 · 장면 10</div></td>
+<td><a href="https://look360.kr/vr/indyspot/mmca_seoul/32583" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/mmca_seoul/32583</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">서울시청<div class="tmeta">seoulcityhall · 투어 2796 · 장면 12</div></td>
+<td><a href="https://look360.kr/vr/indyspot/seoulcityhall/32584" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/seoulcityhall/32584</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">청계천<div class="tmeta">cheonggyecheon · 투어 2797 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/indyspot/cheonggyecheon/32596" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/cheonggyecheon/32596</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">광화문광장<div class="tmeta">gwanghwamun_square · 투어 2798 · 장면 12</div></td>
+<td><a href="https://look360.kr/vr/indyspot/gwanghwamun_square/32603" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/gwanghwamun_square/32603</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">세종문화회관<div class="tmeta">sejongpac · 투어 2799 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/indyspot/sejongpac/32614" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/sejongpac/32614</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">광화문<div class="tmeta">gwanghwamun · 투어 2800 · 장면 9</div></td>
+<td><a href="https://look360.kr/vr/indyspot/gwanghwamun/32622" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/gwanghwamun/32622</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">통인시장<div class="tmeta">tongin_market · 투어 2801 · 장면 6</div></td>
+<td><a href="https://look360.kr/vr/indyspot/tongin_market/32631" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/tongin_market/32631</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">청와대<div class="tmeta">bluehouse · 투어 2802 · 장면 4</div></td>
+<td><a href="https://look360.kr/vr/indyspot/bluehouse/32637" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/bluehouse/32637</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">창덕궁후원<div class="tmeta">changdeokgung_garden · 투어 2803 · 장면 10</div></td>
+<td><a href="https://look360.kr/vr/indyspot/changdeokgung_garden/32542" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/changdeokgung_garden/32542</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">창경궁<div class="tmeta">changgyeonggung · 투어 2804 · 장면 15</div></td>
+<td><a href="https://look360.kr/vr/indyspot/changgyeonggung/32552" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/changgyeonggung/32552</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">인사동<div class="tmeta">insadong · 투어 2805 · 장면 13</div></td>
+<td><a href="https://look360.kr/vr/indyspot/insadong/32650" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/insadong/32650</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">국립민속박물관<div class="tmeta">nfmgokr · 투어 2806 · 장면 12</div></td>
+<td><a href="https://look360.kr/vr/indyspot/nfmgokr/32663" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/nfmgokr/32663</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">동대문시장<div class="tmeta">dongdaemun_market · 투어 2807 · 장면 7</div></td>
+<td><a href="https://look360.kr/vr/indyspot/dongdaemun_market/32675" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/dongdaemun_market/32675</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">서울신라호텔<div class="tmeta">the_shilla_seoul · 투어 2808 · 장면 5</div></td>
+<td><a href="https://look360.kr/vr/indyspot/the_shilla_seoul/32682" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/the_shilla_seoul/32682</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">문형리 창고<div class="tmeta">indyspot_changgo · 투어 2810 · 장면 14</div></td>
+<td><a href="https://look360.kr/vr/indyspot/indyspot_changgo/32695" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/indyspot_changgo/32695</div></td>
+<td><span class="ok">정상</span></td></tr><tr class="tour">
+<td class="tname">[2026 단국N산학아카데미]Week 1<div class="tmeta">2026_n_academy_1 · 투어 2860 · 장면 29</div></td>
+<td><a href="https://look360.kr/vr/indyspot/2026_n_academy_1/33166" target="_blank" rel="noopener">열기 ↗</a><div class="turl">https://look360.kr/vr/indyspot/2026_n_academy_1/33166</div></td>
+<td><span class="ok">정상</span></td></tr></tbody></table>
+</section>
+</div><script>
+const K='l3webp100review';
+const st=JSON.parse(localStorage.getItem(K)||'{}');
+document.querySelectorAll('.chk input').forEach(c=>{
+  if(st[c.dataset.pid]) {c.checked=true; c.closest('.place').classList.add('done');}
+  c.addEventListener('change',()=>{
+    st[c.dataset.pid]=c.checked; localStorage.setItem(K,JSON.stringify(st));
+    c.closest('.place').classList.toggle('done',c.checked); apply();
+  });
+});
+let F='all';
+function apply(){
+  document.querySelectorAll('.place').forEach(s=>{
+    const done=s.classList.contains('done');
+    let show = F==='all' ? true : F==='undone' ? !done : s.dataset.lvl===F;
+    s.style.display=show?'':'none';
+  });
+}
+document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.filters button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); F=b.dataset.f; apply();
+}));
+apply();
+</script></body></html>

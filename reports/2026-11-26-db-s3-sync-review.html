@@ -1,0 +1,1395 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>레거시 DB ↔ S3 정합성 검수 — 2026-11-26</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#272b35;--tx:#e6e8ee;--dim:#8d95a4;
+--err:#ff6b6b;--warn:#ffc14d;--ok:#4ad98b;--info:#5aa9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:22px 16px 90px}
+h1{font-size:21px;margin:0 0 4px} h2{font-size:17px;margin:26px 0 8px}
+.sub{color:var(--dim);margin-bottom:18px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-bottom:16px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.sum b{display:block;font-size:20px} .sum small{color:var(--dim)}
+.note{background:#1b1f28;border:1px solid var(--line);border-left:3px solid var(--info);border-radius:8px;padding:11px 14px;margin:12px 0;font-size:13.5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:9;margin-bottom:6px}
+button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:99px;padding:7px 13px;cursor:pointer;font-size:13.5px}
+button.on{border-color:var(--info);color:#fff} button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th{text-align:left;font-size:11.5px;color:var(--dim);padding:8px 10px;background:#13161c;white-space:nowrap}
+td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top;font-size:13.5px}
+.num{white-space:nowrap} .dim{color:var(--dim);font-size:11.5px}
+.n-err{color:var(--err)} .nothumb{color:var(--dim);font-size:12px}
+img{width:112px;height:auto;border-radius:6px;border:1px solid var(--line);display:block;cursor:zoom-in}
+img.big{width:420px;position:relative;z-index:20}
+a{color:#7cc1ff}
+.vg{display:flex;flex-direction:column;gap:3px;min-width:132px}
+.vg label{font-size:12.5px;cursor:pointer;color:var(--dim)}
+.vg input[type=radio]{margin-right:4px}
+.vg label:has(input:checked){color:#fff;font-weight:600}
+.memo{background:#0f1218;border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:4px 6px;font-size:12px;width:100%}
+tr.done{background:#121a14}
+#out{width:100%;height:150px;background:#0b0d11;color:#9fe3bb;border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,monospace;margin-top:10px;display:none}
+</style></head><body><div class="wrap">
+<h1>레거시 DB ↔ S3 정합성 검수</h1>
+<div class="sub">2026-11-26 · 운영 RDS <b>look360_panorama</b> 31,999행 ↔ S3 <b>files/pano</b> 장면 폴더 32,071개 전수 대조 · 읽기 전용 조사 · <b>IND-9973</b></div>
+
+<div class="sum">
+<div><b style="color:var(--err)">59</b><small>유령 DB 행 (DB O · S3 X)</small></div>
+<div><b>1</b><small>그중 투어 연결 = 화면 영향</small></div>
+<div><b style="color:var(--warn)">131</b><small>고아 S3 폴더 (S3 O · DB X)</small></div>
+<div><b style="color:var(--err)">10</b><small>그중 XML 이 참조 = 오삭제 의심</small></div>
+<div><b>2.01GB</b><small>고아 폴더 용량</small></div>
+</div>
+
+<div class="note">📌 <b>검수 방법</b> — 각 행의 판정을 고르고 필요하면 메모를 남겨줘. 브라우저에 자동 저장되고, 맨 아래 <b>「판정 내보내기」</b>를 누르면 JSON 이 나와. 그걸 뮤뮤에게 주면 그대로 집행할게.<br>
+🔴 <b>S3 삭제는 <code>files/pano</code> 삭제 금지 규칙(2026-09-03) 대상</b>이라, 「S3 삭제」로 판정해도 집행 전에 백업과 오너 승인을 다시 받아. 판정만으로 지워지지 않아.<br>
+🟡 썸네일은 <b>핫링크 차단 때문에 S3 사본</b>을 올려 둔 거야(1.9MB · 131장). 「원본↗」 링크는 <code>look360.kr</code> 직접 접속이라 403 이 날 수 있어 — 그건 파일이 없다는 뜻이 아니야.</div>
+
+<div class="tools">
+<button data-f="all" class="on">전체</button>
+<button data-f="err">🔴 우선</button>
+<button data-f="warn">🟡 나머지</button>
+<button data-f="undone">판정 안 한 것</button>
+<span class="dim" id="cnt"></span>
+<button class="primary" id="exp" style="margin-left:auto">판정 내보내기</button>
+<button id="clr">초기화</button>
+</div>
+<textarea id="out" readonly></textarea>
+
+<h2>① 유령 DB 행 — DB 에 장면이 있는데 S3 폴더가 없음 (59건)</h2>
+<div class="note">관리 화면에는 보이는데 실물 타일이 없어. <b>투어에 연결된 1건만 사용자 화면에 영향</b>이 있고, 나머지는 관리 화면에만 남은 행이야. 판정은 보통 <b>「DB행 삭제」(정리)</b> 또는 <b>「복구」(원본이 다른 곳에 있다면)</b>야.</div>
+<table><thead><tr><th>장소</th><th>파노번호</th><th>파노 uid</th><th>파노라마명</th><th>썸네일</th><th>연결 투어</th><th>판정</th></tr></thead>
+<tbody><tr data-k="G10-5" data-sev="warn">
+<td class="num">10<div class="dim">탑골공원</div><div class="dim">topgol</div></td>
+<td class="num">5</td><td class="num">242</td>
+<td>팔각정(PTGui)<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G10-5"><label><input type="radio" name="vG10-5" value="restore"> 복구</label><label><input type="radio" name="vG10-5" value="delete"> DB행 삭제</label><label><input type="radio" name="vG10-5" value="hold"> 보류</label><label><input type="radio" name="vG10-5" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G10-5"></div></td></tr><tr data-k="G32-63" data-sev="warn">
+<td class="num">32<div class="dim">중앙역 로데오거리</div><div class="dim">jungangstreet</div></td>
+<td class="num">63</td><td class="num">551</td>
+<td>아디다스<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G32-63"><label><input type="radio" name="vG32-63" value="restore"> 복구</label><label><input type="radio" name="vG32-63" value="delete"> DB행 삭제</label><label><input type="radio" name="vG32-63" value="hold"> 보류</label><label><input type="radio" name="vG32-63" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G32-63"></div></td></tr><tr data-k="G32-64" data-sev="warn">
+<td class="num">32<div class="dim">중앙역 로데오거리</div><div class="dim">jungangstreet</div></td>
+<td class="num">64</td><td class="num">552</td>
+<td>커피에 반하다<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G32-64"><label><input type="radio" name="vG32-64" value="restore"> 복구</label><label><input type="radio" name="vG32-64" value="delete"> DB행 삭제</label><label><input type="radio" name="vG32-64" value="hold"> 보류</label><label><input type="radio" name="vG32-64" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G32-64"></div></td></tr><tr data-k="G41-4" data-sev="warn">
+<td class="num">41<div class="dim">안산패션타운</div><div class="dim">ansanfashiontown</div></td>
+<td class="num">4</td><td class="num">661</td>
+<td>ABC-Mart<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G41-4"><label><input type="radio" name="vG41-4" value="restore"> 복구</label><label><input type="radio" name="vG41-4" value="delete"> DB행 삭제</label><label><input type="radio" name="vG41-4" value="hold"> 보류</label><label><input type="radio" name="vG41-4" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G41-4"></div></td></tr><tr data-k="G41-19" data-sev="warn">
+<td class="num">41<div class="dim">안산패션타운</div><div class="dim">ansanfashiontown</div></td>
+<td class="num">19</td><td class="num">674</td>
+<td>macaw<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G41-19"><label><input type="radio" name="vG41-19" value="restore"> 복구</label><label><input type="radio" name="vG41-19" value="delete"> DB행 삭제</label><label><input type="radio" name="vG41-19" value="hold"> 보류</label><label><input type="radio" name="vG41-19" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G41-19"></div></td></tr><tr data-k="G42-28" data-sev="warn">
+<td class="num">42<div class="dim">ERICA 대학로</div><div class="dim">ericastreet</div></td>
+<td class="num">28</td><td class="num">705</td>
+<td>놀이터<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G42-28"><label><input type="radio" name="vG42-28" value="restore"> 복구</label><label><input type="radio" name="vG42-28" value="delete"> DB행 삭제</label><label><input type="radio" name="vG42-28" value="hold"> 보류</label><label><input type="radio" name="vG42-28" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G42-28"></div></td></tr><tr data-k="G43-12" data-sev="warn">
+<td class="num">43<div class="dim">안산가구문화거리</div><div class="dim">ansanfurniturestreet</div></td>
+<td class="num">12</td><td class="num">773</td>
+<td>에오스가구[스티칭]<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G43-12"><label><input type="radio" name="vG43-12" value="restore"> 복구</label><label><input type="radio" name="vG43-12" value="delete"> DB행 삭제</label><label><input type="radio" name="vG43-12" value="hold"> 보류</label><label><input type="radio" name="vG43-12" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G43-12"></div></td></tr><tr data-k="G43-26" data-sev="warn">
+<td class="num">43<div class="dim">안산가구문화거리</div><div class="dim">ansanfurniturestreet</div></td>
+<td class="num">26</td><td class="num">788</td>
+<td>파로마가구<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G43-26"><label><input type="radio" name="vG43-26" value="restore"> 복구</label><label><input type="radio" name="vG43-26" value="delete"> DB행 삭제</label><label><input type="radio" name="vG43-26" value="hold"> 보류</label><label><input type="radio" name="vG43-26" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G43-26"></div></td></tr><tr data-k="G43-29" data-sev="warn">
+<td class="num">43<div class="dim">안산가구문화거리</div><div class="dim">ansanfurniturestreet</div></td>
+<td class="num">29</td><td class="num">791</td>
+<td>스타일데코[스티칭]<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G43-29"><label><input type="radio" name="vG43-29" value="restore"> 복구</label><label><input type="radio" name="vG43-29" value="delete"> DB행 삭제</label><label><input type="radio" name="vG43-29" value="hold"> 보류</label><label><input type="radio" name="vG43-29" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G43-29"></div></td></tr><tr data-k="G45-21" data-sev="warn">
+<td class="num">45<div class="dim">안산호수공원</div><div class="dim">ansan_lakepark</div></td>
+<td class="num">21</td><td class="num">739</td>
+<td>조형<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G45-21"><label><input type="radio" name="vG45-21" value="restore"> 복구</label><label><input type="radio" name="vG45-21" value="delete"> DB행 삭제</label><label><input type="radio" name="vG45-21" value="hold"> 보류</label><label><input type="radio" name="vG45-21" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G45-21"></div></td></tr><tr data-k="G52-105" data-sev="warn">
+<td class="num">52<div class="dim">보정동 카페거리</div><div class="dim">bojungcafestreet</div></td>
+<td class="num">105</td><td class="num">1043</td>
+<td>한스(X)<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G52-105"><label><input type="radio" name="vG52-105" value="restore"> 복구</label><label><input type="radio" name="vG52-105" value="delete"> DB행 삭제</label><label><input type="radio" name="vG52-105" value="hold"> 보류</label><label><input type="radio" name="vG52-105" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G52-105"></div></td></tr><tr data-k="G52-114" data-sev="warn">
+<td class="num">52<div class="dim">보정동 카페거리</div><div class="dim">bojungcafestreet</div></td>
+<td class="num">114</td><td class="num">1052</td>
+<td>온다도로(X)<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G52-114"><label><input type="radio" name="vG52-114" value="restore"> 복구</label><label><input type="radio" name="vG52-114" value="delete"> DB행 삭제</label><label><input type="radio" name="vG52-114" value="hold"> 보류</label><label><input type="radio" name="vG52-114" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G52-114"></div></td></tr><tr data-k="G55-11" data-sev="warn">
+<td class="num">55<div class="dim">범계역 번화가</div><div class="dim">beomgye_downtown</div></td>
+<td class="num">11</td><td class="num">1161</td>
+<td>NC백화점 평촌점<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G55-11"><label><input type="radio" name="vG55-11" value="restore"> 복구</label><label><input type="radio" name="vG55-11" value="delete"> DB행 삭제</label><label><input type="radio" name="vG55-11" value="hold"> 보류</label><label><input type="radio" name="vG55-11" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G55-11"></div></td></tr><tr data-k="G55-67" data-sev="warn">
+<td class="num">55<div class="dim">범계역 번화가</div><div class="dim">beomgye_downtown</div></td>
+<td class="num">67</td><td class="num">1217</td>
+<td>우리수족관<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G55-67"><label><input type="radio" name="vG55-67" value="restore"> 복구</label><label><input type="radio" name="vG55-67" value="delete"> DB행 삭제</label><label><input type="radio" name="vG55-67" value="hold"> 보류</label><label><input type="radio" name="vG55-67" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G55-67"></div></td></tr><tr data-k="G57-4" data-sev="warn">
+<td class="num">57<div class="dim">안양시청</div><div class="dim">anyangcityhall</div></td>
+<td class="num">4</td><td class="num">1228</td>
+<td>운동장<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G57-4"><label><input type="radio" name="vG57-4" value="restore"> 복구</label><label><input type="radio" name="vG57-4" value="delete"> DB행 삭제</label><label><input type="radio" name="vG57-4" value="hold"> 보류</label><label><input type="radio" name="vG57-4" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G57-4"></div></td></tr><tr data-k="G108-1" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">1</td><td class="num">8759</td>
+<td>차도(카툰효과)<div class="dim">sphere · hidden=1 · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G108-1"><label><input type="radio" name="vG108-1" value="restore"> 복구</label><label><input type="radio" name="vG108-1" value="delete"> DB행 삭제</label><label><input type="radio" name="vG108-1" value="hold"> 보류</label><label><input type="radio" name="vG108-1" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G108-1"></div></td></tr><tr data-k="G273-24" data-sev="warn">
+<td class="num">273<div class="dim">로빈스네스트 [Robin&#x27;s Nest Guesthouse]</div><div class="dim">robinsnestguesthouse</div></td>
+<td class="num">24</td><td class="num">4076</td>
+<td>입구<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G273-24"><label><input type="radio" name="vG273-24" value="restore"> 복구</label><label><input type="radio" name="vG273-24" value="delete"> DB행 삭제</label><label><input type="radio" name="vG273-24" value="hold"> 보류</label><label><input type="radio" name="vG273-24" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G273-24"></div></td></tr><tr data-k="G277-1" data-sev="warn">
+<td class="num">277<div class="dim">죽전중앙공원</div><div class="dim">Jukjeon_centralpark</div></td>
+<td class="num">1</td><td class="num">4099</td>
+<td>공원<div class="dim">sphere · hidden=1 · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G277-1"><label><input type="radio" name="vG277-1" value="restore"> 복구</label><label><input type="radio" name="vG277-1" value="delete"> DB행 삭제</label><label><input type="radio" name="vG277-1" value="hold"> 보류</label><label><input type="radio" name="vG277-1" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G277-1"></div></td></tr><tr data-k="G277-2" data-sev="warn">
+<td class="num">277<div class="dim">죽전중앙공원</div><div class="dim">Jukjeon_centralpark</div></td>
+<td class="num">2</td><td class="num">4101</td>
+<td>공원<div class="dim">sphere · hidden=1 · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G277-2"><label><input type="radio" name="vG277-2" value="restore"> 복구</label><label><input type="radio" name="vG277-2" value="delete"> DB행 삭제</label><label><input type="radio" name="vG277-2" value="hold"> 보류</label><label><input type="radio" name="vG277-2" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G277-2"></div></td></tr><tr data-k="G277-3" data-sev="warn">
+<td class="num">277<div class="dim">죽전중앙공원</div><div class="dim">Jukjeon_centralpark</div></td>
+<td class="num">3</td><td class="num">4102</td>
+<td>공원<div class="dim">sphere · hidden=1 · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G277-3"><label><input type="radio" name="vG277-3" value="restore"> 복구</label><label><input type="radio" name="vG277-3" value="delete"> DB행 삭제</label><label><input type="radio" name="vG277-3" value="hold"> 보류</label><label><input type="radio" name="vG277-3" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G277-3"></div></td></tr><tr data-k="G277-4" data-sev="warn">
+<td class="num">277<div class="dim">죽전중앙공원</div><div class="dim">Jukjeon_centralpark</div></td>
+<td class="num">4</td><td class="num">4100</td>
+<td>오피스텔<div class="dim">sphere · hidden=1 · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G277-4"><label><input type="radio" name="vG277-4" value="restore"> 복구</label><label><input type="radio" name="vG277-4" value="delete"> DB행 삭제</label><label><input type="radio" name="vG277-4" value="hold"> 보류</label><label><input type="radio" name="vG277-4" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G277-4"></div></td></tr><tr data-k="G287-7" data-sev="err">
+<td class="num">287<div class="dim">2017 경기관광박람회 VR포토이벤트</div><div class="dim">2017gitm_vrphoto_event</div></td>
+<td class="num">7</td><td class="num">4574</td>
+<td>홍선미님<div class="dim">sphere · hidden=1 · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><a href="https://look360.kr/vr/2017gitm_vrphoto_event/snskdkask" target="_blank" rel="noopener">2017 경기관광박람회 VR포↗</a></td>
+<td><div class="vg" data-key="G287-7"><label><input type="radio" name="vG287-7" value="restore"> 복구</label><label><input type="radio" name="vG287-7" value="delete"> DB행 삭제</label><label><input type="radio" name="vG287-7" value="hold"> 보류</label><label><input type="radio" name="vG287-7" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G287-7"></div></td></tr><tr data-k="G291-12" data-sev="warn">
+<td class="num">291<div class="dim">경복궁</div><div class="dim">royalpalace_go_kr</div></td>
+<td class="num">12</td><td class="num">4631</td>
+<td>근정전<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G291-12"><label><input type="radio" name="vG291-12" value="restore"> 복구</label><label><input type="radio" name="vG291-12" value="delete"> DB행 삭제</label><label><input type="radio" name="vG291-12" value="hold"> 보류</label><label><input type="radio" name="vG291-12" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G291-12"></div></td></tr><tr data-k="G291-66" data-sev="warn">
+<td class="num">291<div class="dim">경복궁</div><div class="dim">royalpalace_go_kr</div></td>
+<td class="num">66</td><td class="num">4685</td>
+<td>건청궁<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G291-66"><label><input type="radio" name="vG291-66" value="restore"> 복구</label><label><input type="radio" name="vG291-66" value="delete"> DB행 삭제</label><label><input type="radio" name="vG291-66" value="hold"> 보류</label><label><input type="radio" name="vG291-66" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G291-66"></div></td></tr><tr data-k="G385-247" data-sev="warn">
+<td class="num">385<div class="dim">청년창업사관학교 어울림터</div><div class="dim">start_sbc_coworkspace</div></td>
+<td class="num">247</td><td class="num">7486</td>
+<td>500-44 2층 복도<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G385-247"><label><input type="radio" name="vG385-247" value="restore"> 복구</label><label><input type="radio" name="vG385-247" value="delete"> DB행 삭제</label><label><input type="radio" name="vG385-247" value="hold"> 보류</label><label><input type="radio" name="vG385-247" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G385-247"></div></td></tr><tr data-k="G385-248" data-sev="warn">
+<td class="num">385<div class="dim">청년창업사관학교 어울림터</div><div class="dim">start_sbc_coworkspace</div></td>
+<td class="num">248</td><td class="num">7487</td>
+<td>500-44 방안<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G385-248"><label><input type="radio" name="vG385-248" value="restore"> 복구</label><label><input type="radio" name="vG385-248" value="delete"> DB행 삭제</label><label><input type="radio" name="vG385-248" value="hold"> 보류</label><label><input type="radio" name="vG385-248" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G385-248"></div></td></tr><tr data-k="G385-249" data-sev="warn">
+<td class="num">385<div class="dim">청년창업사관학교 어울림터</div><div class="dim">start_sbc_coworkspace</div></td>
+<td class="num">249</td><td class="num">7492</td>
+<td>500-44 화장실<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G385-249"><label><input type="radio" name="vG385-249" value="restore"> 복구</label><label><input type="radio" name="vG385-249" value="delete"> DB행 삭제</label><label><input type="radio" name="vG385-249" value="hold"> 보류</label><label><input type="radio" name="vG385-249" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G385-249"></div></td></tr><tr data-k="G385-250" data-sev="warn">
+<td class="num">385<div class="dim">청년창업사관학교 어울림터</div><div class="dim">start_sbc_coworkspace</div></td>
+<td class="num">250</td><td class="num">7491</td>
+<td>500-41 발코니<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G385-250"><label><input type="radio" name="vG385-250" value="restore"> 복구</label><label><input type="radio" name="vG385-250" value="delete"> DB행 삭제</label><label><input type="radio" name="vG385-250" value="hold"> 보류</label><label><input type="radio" name="vG385-250" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G385-250"></div></td></tr><tr data-k="G385-251" data-sev="warn">
+<td class="num">385<div class="dim">청년창업사관학교 어울림터</div><div class="dim">start_sbc_coworkspace</div></td>
+<td class="num">251</td><td class="num">7488</td>
+<td>500-41 방안<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G385-251"><label><input type="radio" name="vG385-251" value="restore"> 복구</label><label><input type="radio" name="vG385-251" value="delete"> DB행 삭제</label><label><input type="radio" name="vG385-251" value="hold"> 보류</label><label><input type="radio" name="vG385-251" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G385-251"></div></td></tr><tr data-k="G385-252" data-sev="warn">
+<td class="num">385<div class="dim">청년창업사관학교 어울림터</div><div class="dim">start_sbc_coworkspace</div></td>
+<td class="num">252</td><td class="num">7489</td>
+<td>500-41 건물앞<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G385-252"><label><input type="radio" name="vG385-252" value="restore"> 복구</label><label><input type="radio" name="vG385-252" value="delete"> DB행 삭제</label><label><input type="radio" name="vG385-252" value="hold"> 보류</label><label><input type="radio" name="vG385-252" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G385-252"></div></td></tr><tr data-k="G385-253" data-sev="warn">
+<td class="num">385<div class="dim">청년창업사관학교 어울림터</div><div class="dim">start_sbc_coworkspace</div></td>
+<td class="num">253</td><td class="num">7490</td>
+<td>500-45 복도<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G385-253"><label><input type="radio" name="vG385-253" value="restore"> 복구</label><label><input type="radio" name="vG385-253" value="delete"> DB행 삭제</label><label><input type="radio" name="vG385-253" value="hold"> 보류</label><label><input type="radio" name="vG385-253" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G385-253"></div></td></tr><tr data-k="G385-254" data-sev="warn">
+<td class="num">385<div class="dim">청년창업사관학교 어울림터</div><div class="dim">start_sbc_coworkspace</div></td>
+<td class="num">254</td><td class="num">7493</td>
+<td>500-45 방1<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G385-254"><label><input type="radio" name="vG385-254" value="restore"> 복구</label><label><input type="radio" name="vG385-254" value="delete"> DB행 삭제</label><label><input type="radio" name="vG385-254" value="hold"> 보류</label><label><input type="radio" name="vG385-254" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G385-254"></div></td></tr><tr data-k="G385-255" data-sev="warn">
+<td class="num">385<div class="dim">청년창업사관학교 어울림터</div><div class="dim">start_sbc_coworkspace</div></td>
+<td class="num">255</td><td class="num">7495</td>
+<td>500-45 방2<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G385-255"><label><input type="radio" name="vG385-255" value="restore"> 복구</label><label><input type="radio" name="vG385-255" value="delete"> DB행 삭제</label><label><input type="radio" name="vG385-255" value="hold"> 보류</label><label><input type="radio" name="vG385-255" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G385-255"></div></td></tr><tr data-k="G385-256" data-sev="warn">
+<td class="num">385<div class="dim">청년창업사관학교 어울림터</div><div class="dim">start_sbc_coworkspace</div></td>
+<td class="num">256</td><td class="num">7494</td>
+<td>500-45 건물앞2<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G385-256"><label><input type="radio" name="vG385-256" value="restore"> 복구</label><label><input type="radio" name="vG385-256" value="delete"> DB행 삭제</label><label><input type="radio" name="vG385-256" value="hold"> 보류</label><label><input type="radio" name="vG385-256" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G385-256"></div></td></tr><tr data-k="G386-10" data-sev="warn">
+<td class="num">386<div class="dim">씨엔블루펜션</div><div class="dim">cnbluepension</div></td>
+<td class="num">10</td><td class="num">7312</td>
+<td>후문<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G386-10"><label><input type="radio" name="vG386-10" value="restore"> 복구</label><label><input type="radio" name="vG386-10" value="delete"> DB행 삭제</label><label><input type="radio" name="vG386-10" value="hold"> 보류</label><label><input type="radio" name="vG386-10" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G386-10"></div></td></tr><tr data-k="G461-4" data-sev="warn">
+<td class="num">461<div class="dim">[이천농촌나드리] 임마누엘포도원</div><div class="dim">2000green_immanuel_vineyard</div></td>
+<td class="num">4</td><td class="num">8443</td>
+<td>실내체험장<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G461-4"><label><input type="radio" name="vG461-4" value="restore"> 복구</label><label><input type="radio" name="vG461-4" value="delete"> DB행 삭제</label><label><input type="radio" name="vG461-4" value="hold"> 보류</label><label><input type="radio" name="vG461-4" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G461-4"></div></td></tr><tr data-k="G475-17" data-sev="warn">
+<td class="num">475<div class="dim">VRIDGE 서울 강서구 힐링여행코스</div><div class="dim">place475</div></td>
+<td class="num">17</td><td class="num">8592</td>
+<td>민속놀이마당<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G475-17"><label><input type="radio" name="vG475-17" value="restore"> 복구</label><label><input type="radio" name="vG475-17" value="delete"> DB행 삭제</label><label><input type="radio" name="vG475-17" value="hold"> 보류</label><label><input type="radio" name="vG475-17" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G475-17"></div></td></tr><tr data-k="G475-18" data-sev="warn">
+<td class="num">475<div class="dim">VRIDGE 서울 강서구 힐링여행코스</div><div class="dim">place475</div></td>
+<td class="num">18</td><td class="num">8593</td>
+<td>다리<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G475-18"><label><input type="radio" name="vG475-18" value="restore"> 복구</label><label><input type="radio" name="vG475-18" value="delete"> DB행 삭제</label><label><input type="radio" name="vG475-18" value="hold"> 보류</label><label><input type="radio" name="vG475-18" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G475-18"></div></td></tr><tr data-k="G475-19" data-sev="warn">
+<td class="num">475<div class="dim">VRIDGE 서울 강서구 힐링여행코스</div><div class="dim">place475</div></td>
+<td class="num">19</td><td class="num">8594</td>
+<td>주차장<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G475-19"><label><input type="radio" name="vG475-19" value="restore"> 복구</label><label><input type="radio" name="vG475-19" value="delete"> DB행 삭제</label><label><input type="radio" name="vG475-19" value="hold"> 보류</label><label><input type="radio" name="vG475-19" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G475-19"></div></td></tr><tr data-k="G475-20" data-sev="warn">
+<td class="num">475<div class="dim">VRIDGE 서울 강서구 힐링여행코스</div><div class="dim">place475</div></td>
+<td class="num">20</td><td class="num">8595</td>
+<td>관찰데크<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G475-20"><label><input type="radio" name="vG475-20" value="restore"> 복구</label><label><input type="radio" name="vG475-20" value="delete"> DB행 삭제</label><label><input type="radio" name="vG475-20" value="hold"> 보류</label><label><input type="radio" name="vG475-20" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G475-20"></div></td></tr><tr data-k="G475-21" data-sev="warn">
+<td class="num">475<div class="dim">VRIDGE 서울 강서구 힐링여행코스</div><div class="dim">place475</div></td>
+<td class="num">21</td><td class="num">8596</td>
+<td>전망대<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G475-21"><label><input type="radio" name="vG475-21" value="restore"> 복구</label><label><input type="radio" name="vG475-21" value="delete"> DB행 삭제</label><label><input type="radio" name="vG475-21" value="hold"> 보류</label><label><input type="radio" name="vG475-21" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G475-21"></div></td></tr><tr data-k="G475-22" data-sev="warn">
+<td class="num">475<div class="dim">VRIDGE 서울 강서구 힐링여행코스</div><div class="dim">place475</div></td>
+<td class="num">22</td><td class="num">8597</td>
+<td>연꽃습지<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G475-22"><label><input type="radio" name="vG475-22" value="restore"> 복구</label><label><input type="radio" name="vG475-22" value="delete"> DB행 삭제</label><label><input type="radio" name="vG475-22" value="hold"> 보류</label><label><input type="radio" name="vG475-22" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G475-22"></div></td></tr><tr data-k="G475-23" data-sev="warn">
+<td class="num">475<div class="dim">VRIDGE 서울 강서구 힐링여행코스</div><div class="dim">place475</div></td>
+<td class="num">23</td><td class="num">8598</td>
+<td>자연관찰로 입구<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G475-23"><label><input type="radio" name="vG475-23" value="restore"> 복구</label><label><input type="radio" name="vG475-23" value="delete"> DB행 삭제</label><label><input type="radio" name="vG475-23" value="hold"> 보류</label><label><input type="radio" name="vG475-23" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G475-23"></div></td></tr><tr data-k="G475-24" data-sev="warn">
+<td class="num">475<div class="dim">VRIDGE 서울 강서구 힐링여행코스</div><div class="dim">place475</div></td>
+<td class="num">24</td><td class="num">8599</td>
+<td>자연관찰로<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G475-24"><label><input type="radio" name="vG475-24" value="restore"> 복구</label><label><input type="radio" name="vG475-24" value="delete"> DB행 삭제</label><label><input type="radio" name="vG475-24" value="hold"> 보류</label><label><input type="radio" name="vG475-24" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G475-24"></div></td></tr><tr data-k="G1220-53" data-sev="warn">
+<td class="num">1220<div class="dim">THE CONRANSHOP</div><div class="dim">conranshop</div></td>
+<td class="num">53</td><td class="num">28032</td>
+<td>ROOM SET - B<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1220-53"><label><input type="radio" name="vG1220-53" value="restore"> 복구</label><label><input type="radio" name="vG1220-53" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1220-53" value="hold"> 보류</label><label><input type="radio" name="vG1220-53" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1220-53"></div></td></tr><tr data-k="G1224-8" data-sev="warn">
+<td class="num">1224<div class="dim">수원시 기후변화체험교육관두드림</div><div class="dim">swdodream</div></td>
+<td class="num">8</td><td class="num">22741</td>
+<td>기후 퀴즈(2)<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1224-8"><label><input type="radio" name="vG1224-8" value="restore"> 복구</label><label><input type="radio" name="vG1224-8" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1224-8" value="hold"> 보류</label><label><input type="radio" name="vG1224-8" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1224-8"></div></td></tr><tr data-k="G1377-2" data-sev="warn">
+<td class="num">1377<div class="dim">주문진건어물시장</div><div class="dim">jumunjin_market</div></td>
+<td class="num">2</td><td class="num">25571</td>
+<td>blank<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1377-2"><label><input type="radio" name="vG1377-2" value="restore"> 복구</label><label><input type="radio" name="vG1377-2" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1377-2" value="hold"> 보류</label><label><input type="radio" name="vG1377-2" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1377-2"></div></td></tr><tr data-k="G1377-12" data-sev="warn">
+<td class="num">1377<div class="dim">주문진건어물시장</div><div class="dim">jumunjin_market</div></td>
+<td class="num">12</td><td class="num">25581</td>
+<td>blank<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1377-12"><label><input type="radio" name="vG1377-12" value="restore"> 복구</label><label><input type="radio" name="vG1377-12" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1377-12" value="hold"> 보류</label><label><input type="radio" name="vG1377-12" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1377-12"></div></td></tr><tr data-k="G1377-19" data-sev="warn">
+<td class="num">1377<div class="dim">주문진건어물시장</div><div class="dim">jumunjin_market</div></td>
+<td class="num">19</td><td class="num">25588</td>
+<td>blank<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1377-19"><label><input type="radio" name="vG1377-19" value="restore"> 복구</label><label><input type="radio" name="vG1377-19" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1377-19" value="hold"> 보류</label><label><input type="radio" name="vG1377-19" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1377-19"></div></td></tr><tr data-k="G1377-22" data-sev="warn">
+<td class="num">1377<div class="dim">주문진건어물시장</div><div class="dim">jumunjin_market</div></td>
+<td class="num">22</td><td class="num">25591</td>
+<td>blank<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1377-22"><label><input type="radio" name="vG1377-22" value="restore"> 복구</label><label><input type="radio" name="vG1377-22" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1377-22" value="hold"> 보류</label><label><input type="radio" name="vG1377-22" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1377-22"></div></td></tr><tr data-k="G1377-28" data-sev="warn">
+<td class="num">1377<div class="dim">주문진건어물시장</div><div class="dim">jumunjin_market</div></td>
+<td class="num">28</td><td class="num">25597</td>
+<td>blank<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1377-28"><label><input type="radio" name="vG1377-28" value="restore"> 복구</label><label><input type="radio" name="vG1377-28" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1377-28" value="hold"> 보류</label><label><input type="radio" name="vG1377-28" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1377-28"></div></td></tr><tr data-k="G1377-42" data-sev="warn">
+<td class="num">1377<div class="dim">주문진건어물시장</div><div class="dim">jumunjin_market</div></td>
+<td class="num">42</td><td class="num">25611</td>
+<td>blank<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1377-42"><label><input type="radio" name="vG1377-42" value="restore"> 복구</label><label><input type="radio" name="vG1377-42" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1377-42" value="hold"> 보류</label><label><input type="radio" name="vG1377-42" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1377-42"></div></td></tr><tr data-k="G1377-50" data-sev="warn">
+<td class="num">1377<div class="dim">주문진건어물시장</div><div class="dim">jumunjin_market</div></td>
+<td class="num">50</td><td class="num">25619</td>
+<td>blank<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1377-50"><label><input type="radio" name="vG1377-50" value="restore"> 복구</label><label><input type="radio" name="vG1377-50" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1377-50" value="hold"> 보류</label><label><input type="radio" name="vG1377-50" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1377-50"></div></td></tr><tr data-k="G1377-68" data-sev="warn">
+<td class="num">1377<div class="dim">주문진건어물시장</div><div class="dim">jumunjin_market</div></td>
+<td class="num">68</td><td class="num">25637</td>
+<td>blank<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1377-68"><label><input type="radio" name="vG1377-68" value="restore"> 복구</label><label><input type="radio" name="vG1377-68" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1377-68" value="hold"> 보류</label><label><input type="radio" name="vG1377-68" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1377-68"></div></td></tr><tr data-k="G1458-7" data-sev="warn">
+<td class="num">1458<div class="dim">[오산시 징검다리교실]북엔모어</div><div class="dim">osanedu_bookandmore</div></td>
+<td class="num">7</td><td class="num">28581</td>
+<td>[1F]화장실(입구)<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1458-7"><label><input type="radio" name="vG1458-7" value="restore"> 복구</label><label><input type="radio" name="vG1458-7" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1458-7" value="hold"> 보류</label><label><input type="radio" name="vG1458-7" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1458-7"></div></td></tr><tr data-k="G1483-3" data-sev="warn">
+<td class="num">1483<div class="dim">얼리브홈</div><div class="dim">allivhome</div></td>
+<td class="num">3</td><td class="num">29008</td>
+<td>[3층]화장실X<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1483-3"><label><input type="radio" name="vG1483-3" value="restore"> 복구</label><label><input type="radio" name="vG1483-3" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1483-3" value="hold"> 보류</label><label><input type="radio" name="vG1483-3" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1483-3"></div></td></tr><tr data-k="G1483-4" data-sev="warn">
+<td class="num">1483<div class="dim">얼리브홈</div><div class="dim">allivhome</div></td>
+<td class="num">4</td><td class="num">29009</td>
+<td>[3층]화장실X<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1483-4"><label><input type="radio" name="vG1483-4" value="restore"> 복구</label><label><input type="radio" name="vG1483-4" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1483-4" value="hold"> 보류</label><label><input type="radio" name="vG1483-4" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1483-4"></div></td></tr><tr data-k="G1625-0" data-sev="warn">
+<td class="num">1625<div class="dim">2023 안전보건공단 수도관 공사</div><div class="dim">look_kosha</div></td>
+<td class="num">0</td><td class="num">30549</td>
+<td>폴더<div class="dim">sphere · hidden=1 · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G1625-0"><label><input type="radio" name="vG1625-0" value="restore"> 복구</label><label><input type="radio" name="vG1625-0" value="delete"> DB행 삭제</label><label><input type="radio" name="vG1625-0" value="hold"> 보류</label><label><input type="radio" name="vG1625-0" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G1625-0"></div></td></tr><tr data-k="G2021-5" data-sev="warn">
+<td class="num">2021<div class="dim">(장소명 미조회)</div><div class="dim">?</div></td>
+<td class="num">5</td><td class="num">28520</td>
+<td>교육관2<div class="dim">sphere · multire=0</div></td>
+<td class="nothumb">S3 폴더 없음</td>
+<td><span class="dim">투어 미연결</span></td>
+<td><div class="vg" data-key="G2021-5"><label><input type="radio" name="vG2021-5" value="restore"> 복구</label><label><input type="radio" name="vG2021-5" value="delete"> DB행 삭제</label><label><input type="radio" name="vG2021-5" value="hold"> 보류</label><label><input type="radio" name="vG2021-5" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="G2021-5"></div></td></tr></tbody></table>
+
+<h2>② 고아 S3 폴더 — S3 에 타일이 있는데 DB 행이 없음 (131개)</h2>
+<div class="note">🔴 <b>XML 이 참조하는 10개가 우선</b>이야 — 투어 XML 이 그 장면을 로드하려 하는데 DB 행이 없어서, <b>DB 행이 잘못 지워진 것</b>일 수 있어(장소 288·1655·323 에 연속 번호로 몰려 있음). 나머지는 참조가 없어 <b>정리 후보</b>야.</div>
+<table><thead><tr><th>장소</th><th>장면 폴더</th><th>파노 uid</th><th>상태</th><th>썸네일</th><th>규모</th><th>판정</th></tr></thead>
+<tbody><tr data-k="O1109-874" data-sev="warn">
+<td class="num">1109<div class="dim">세운상가</div><div class="dim">sewoonplaza</div></td>
+<td class="num">874</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1109_874_3_view_250.jpg" alt=""></td>
+<td>9,774파일 · 284.6MB<div class="dim">타일 9,072장</div>
+<a href="https://look360.kr/files/pano/1/1109/874/3/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1109-874"><label><input type="radio" name="vO1109-874" value="restore"> DB행 복구</label><label><input type="radio" name="vO1109-874" value="delete"> S3 삭제</label><label><input type="radio" name="vO1109-874" value="hold"> 보류</label><label><input type="radio" name="vO1109-874" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1109-874"></div></td></tr><tr data-k="O1646-1646" data-sev="warn">
+<td class="num">1646<div class="dim">주환 연습</div><div class="dim">practice</div></td>
+<td class="num">1646</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1646_1646_5_view_250.jpg" alt=""></td>
+<td>4,344파일 · 127.3MB<div class="dim">타일 4,032장</div>
+<a href="https://look360.kr/files/pano/1/1646/1646/5/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1646-1646"><label><input type="radio" name="vO1646-1646" value="restore"> DB행 복구</label><label><input type="radio" name="vO1646-1646" value="delete"> S3 삭제</label><label><input type="radio" name="vO1646-1646" value="hold"> 보류</label><label><input type="radio" name="vO1646-1646" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1646-1646"></div></td></tr><tr data-k="O93-48" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">48</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_48_view_250.jpg" alt=""></td>
+<td>553파일 · 26.6MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/48/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-48"><label><input type="radio" name="vO93-48" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-48" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-48" value="hold"> 보류</label><label><input type="radio" name="vO93-48" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-48"></div></td></tr><tr data-k="O1589-1589" data-sev="warn">
+<td class="num">1589<div class="dim">(장소명 미조회)</div><div class="dim">?</div></td>
+<td class="num">1589</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1589_1589_2_view_250.jpg" alt=""></td>
+<td>1,086파일 · 26.5MB<div class="dim">타일 1,008장</div>
+<a href="https://look360.kr/files/pano/1/1589/1589/2/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1589-1589"><label><input type="radio" name="vO1589-1589" value="restore"> DB행 복구</label><label><input type="radio" name="vO1589-1589" value="delete"> S3 삭제</label><label><input type="radio" name="vO1589-1589" value="hold"> 보류</label><label><input type="radio" name="vO1589-1589" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1589-1589"></div></td></tr><tr data-k="O93-47" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">47</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_47_view_250.jpg" alt=""></td>
+<td>553파일 · 26.3MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/47/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-47"><label><input type="radio" name="vO93-47" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-47" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-47" value="hold"> 보류</label><label><input type="radio" name="vO93-47" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-47"></div></td></tr><tr data-k="O93-34" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">34</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_34_view_250.jpg" alt=""></td>
+<td>553파일 · 25.4MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/34/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-34"><label><input type="radio" name="vO93-34" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-34" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-34" value="hold"> 보류</label><label><input type="radio" name="vO93-34" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-34"></div></td></tr><tr data-k="O93-39" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">39</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_39_view_250.jpg" alt=""></td>
+<td>553파일 · 25.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/39/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-39"><label><input type="radio" name="vO93-39" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-39" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-39" value="hold"> 보류</label><label><input type="radio" name="vO93-39" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-39"></div></td></tr><tr data-k="O93-49" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">49</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_49_view_250.jpg" alt=""></td>
+<td>553파일 · 24.9MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/49/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-49"><label><input type="radio" name="vO93-49" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-49" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-49" value="hold"> 보류</label><label><input type="radio" name="vO93-49" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-49"></div></td></tr><tr data-k="O1498-5" data-sev="warn">
+<td class="num">1498<div class="dim">[경기공유서비스]부천 다목적스튜디오</div><div class="dim">gg_bucheonstudio</div></td>
+<td class="num">5</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1498_5_view_250.jpg" alt=""></td>
+<td>543파일 · 23.2MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1498/5/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1498-5"><label><input type="radio" name="vO1498-5" value="restore"> DB행 복구</label><label><input type="radio" name="vO1498-5" value="delete"> S3 삭제</label><label><input type="radio" name="vO1498-5" value="hold"> 보류</label><label><input type="radio" name="vO1498-5" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1498-5"></div></td></tr><tr data-k="O93-29" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">29</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_29_view_250.jpg" alt=""></td>
+<td>553파일 · 23.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/29/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-29"><label><input type="radio" name="vO93-29" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-29" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-29" value="hold"> 보류</label><label><input type="radio" name="vO93-29" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-29"></div></td></tr><tr data-k="O93-30" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">30</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_30_view_250.jpg" alt=""></td>
+<td>553파일 · 22.6MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/30/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-30"><label><input type="radio" name="vO93-30" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-30" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-30" value="hold"> 보류</label><label><input type="radio" name="vO93-30" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-30"></div></td></tr><tr data-k="O93-33" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">33</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_33_view_250.jpg" alt=""></td>
+<td>553파일 · 22.5MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/33/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-33"><label><input type="radio" name="vO93-33" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-33" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-33" value="hold"> 보류</label><label><input type="radio" name="vO93-33" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-33"></div></td></tr><tr data-k="O93-37" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">37</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_37_view_250.jpg" alt=""></td>
+<td>553파일 · 22.4MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/37/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-37"><label><input type="radio" name="vO93-37" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-37" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-37" value="hold"> 보류</label><label><input type="radio" name="vO93-37" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-37"></div></td></tr><tr data-k="O93-31" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">31</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_31_view_250.jpg" alt=""></td>
+<td>553파일 · 22.1MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/31/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-31"><label><input type="radio" name="vO93-31" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-31" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-31" value="hold"> 보류</label><label><input type="radio" name="vO93-31" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-31"></div></td></tr><tr data-k="O93-54" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">54</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_54_view_250.jpg" alt=""></td>
+<td>553파일 · 22.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/54/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-54"><label><input type="radio" name="vO93-54" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-54" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-54" value="hold"> 보류</label><label><input type="radio" name="vO93-54" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-54"></div></td></tr><tr data-k="O93-41" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">41</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_41_view_250.jpg" alt=""></td>
+<td>553파일 · 21.8MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/41/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-41"><label><input type="radio" name="vO93-41" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-41" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-41" value="hold"> 보류</label><label><input type="radio" name="vO93-41" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-41"></div></td></tr><tr data-k="O93-56" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">56</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_56_view_250.jpg" alt=""></td>
+<td>553파일 · 21.5MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/56/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-56"><label><input type="radio" name="vO93-56" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-56" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-56" value="hold"> 보류</label><label><input type="radio" name="vO93-56" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-56"></div></td></tr><tr data-k="O500-45" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">45</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_45_view_250.jpg" alt=""></td>
+<td>543파일 · 21.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/45/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-45"><label><input type="radio" name="vO500-45" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-45" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-45" value="hold"> 보류</label><label><input type="radio" name="vO500-45" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-45"></div></td></tr><tr data-k="O93-55" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">55</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_55_view_250.jpg" alt=""></td>
+<td>553파일 · 21.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/55/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-55"><label><input type="radio" name="vO93-55" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-55" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-55" value="hold"> 보류</label><label><input type="radio" name="vO93-55" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-55"></div></td></tr><tr data-k="O1413-62" data-sev="warn">
+<td class="num">1413<div class="dim">황지자유시장</div><div class="dim">hjfreemaket</div></td>
+<td class="num">62</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1413_62_view_250.jpg" alt=""></td>
+<td>543파일 · 20.8MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1413/62/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1413-62"><label><input type="radio" name="vO1413-62" value="restore"> DB행 복구</label><label><input type="radio" name="vO1413-62" value="delete"> S3 삭제</label><label><input type="radio" name="vO1413-62" value="hold"> 보류</label><label><input type="radio" name="vO1413-62" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1413-62"></div></td></tr><tr data-k="O500-60" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">60</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_60_view_250.jpg" alt=""></td>
+<td>543파일 · 20.8MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/60/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-60"><label><input type="radio" name="vO500-60" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-60" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-60" value="hold"> 보류</label><label><input type="radio" name="vO500-60" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-60"></div></td></tr><tr data-k="O93-53" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">53</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_53_view_250.jpg" alt=""></td>
+<td>553파일 · 20.7MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/53/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-53"><label><input type="radio" name="vO93-53" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-53" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-53" value="hold"> 보류</label><label><input type="radio" name="vO93-53" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-53"></div></td></tr><tr data-k="O93-38" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">38</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_38_view_250.jpg" alt=""></td>
+<td>553파일 · 20.4MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/38/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-38"><label><input type="radio" name="vO93-38" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-38" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-38" value="hold"> 보류</label><label><input type="radio" name="vO93-38" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-38"></div></td></tr><tr data-k="O93-50" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">50</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_50_view_250.jpg" alt=""></td>
+<td>553파일 · 20.3MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/50/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-50"><label><input type="radio" name="vO93-50" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-50" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-50" value="hold"> 보류</label><label><input type="radio" name="vO93-50" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-50"></div></td></tr><tr data-k="O145-145" data-sev="warn">
+<td class="num">145<div class="dim">월드컵공원 스케이트스팟</div><div class="dim">worldcuppark_sk8spot</div></td>
+<td class="num">145</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_145_145_3_view_250.jpg" alt=""></td>
+<td>657파일 · 20.2MB<div class="dim">타일 522장</div>
+<a href="https://look360.kr/files/pano/0/145/145/3/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O145-145"><label><input type="radio" name="vO145-145" value="restore"> DB행 복구</label><label><input type="radio" name="vO145-145" value="delete"> S3 삭제</label><label><input type="radio" name="vO145-145" value="hold"> 보류</label><label><input type="radio" name="vO145-145" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O145-145"></div></td></tr><tr data-k="O500-46" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">46</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_46_view_250.jpg" alt=""></td>
+<td>543파일 · 20.2MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/46/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-46"><label><input type="radio" name="vO500-46" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-46" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-46" value="hold"> 보류</label><label><input type="radio" name="vO500-46" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-46"></div></td></tr><tr data-k="O93-32" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">32</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_32_view_250.jpg" alt=""></td>
+<td>553파일 · 20.2MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/32/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-32"><label><input type="radio" name="vO93-32" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-32" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-32" value="hold"> 보류</label><label><input type="radio" name="vO93-32" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-32"></div></td></tr><tr data-k="O1365-0" data-sev="warn">
+<td class="num">1365<div class="dim">유토피아추모관</div><div class="dim">utopia</div></td>
+<td class="num">0</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1365_0_view_250.jpg" alt=""></td>
+<td>543파일 · 20.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1365/0/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1365-0"><label><input type="radio" name="vO1365-0" value="restore"> DB행 복구</label><label><input type="radio" name="vO1365-0" value="delete"> S3 삭제</label><label><input type="radio" name="vO1365-0" value="hold"> 보류</label><label><input type="radio" name="vO1365-0" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1365-0"></div></td></tr><tr data-k="O93-57" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">57</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_57_view_250.jpg" alt=""></td>
+<td>553파일 · 20.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/57/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-57"><label><input type="radio" name="vO93-57" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-57" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-57" value="hold"> 보류</label><label><input type="radio" name="vO93-57" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-57"></div></td></tr><tr data-k="O1413-37" data-sev="warn">
+<td class="num">1413<div class="dim">황지자유시장</div><div class="dim">hjfreemaket</div></td>
+<td class="num">37</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1413_37_view_250.jpg" alt=""></td>
+<td>543파일 · 20.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1413/37/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1413-37"><label><input type="radio" name="vO1413-37" value="restore"> DB행 복구</label><label><input type="radio" name="vO1413-37" value="delete"> S3 삭제</label><label><input type="radio" name="vO1413-37" value="hold"> 보류</label><label><input type="radio" name="vO1413-37" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1413-37"></div></td></tr><tr data-k="O93-36" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">36</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_36_view_250.jpg" alt=""></td>
+<td>553파일 · 19.8MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/36/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-36"><label><input type="radio" name="vO93-36" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-36" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-36" value="hold"> 보류</label><label><input type="radio" name="vO93-36" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-36"></div></td></tr><tr data-k="O93-40" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">40</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_40_view_250.jpg" alt=""></td>
+<td>553파일 · 19.7MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/40/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-40"><label><input type="radio" name="vO93-40" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-40" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-40" value="hold"> 보류</label><label><input type="radio" name="vO93-40" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-40"></div></td></tr><tr data-k="O93-46" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">46</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_46_view_250.jpg" alt=""></td>
+<td>553파일 · 19.4MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/46/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-46"><label><input type="radio" name="vO93-46" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-46" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-46" value="hold"> 보류</label><label><input type="radio" name="vO93-46" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-46"></div></td></tr><tr data-k="O93-43" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">43</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_43_view_250.jpg" alt=""></td>
+<td>553파일 · 19.1MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/43/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-43"><label><input type="radio" name="vO93-43" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-43" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-43" value="hold"> 보류</label><label><input type="radio" name="vO93-43" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-43"></div></td></tr><tr data-k="O93-35" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">35</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_35_view_250.jpg" alt=""></td>
+<td>553파일 · 19.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/35/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-35"><label><input type="radio" name="vO93-35" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-35" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-35" value="hold"> 보류</label><label><input type="radio" name="vO93-35" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-35"></div></td></tr><tr data-k="O356-0" data-sev="warn">
+<td class="num">356<div class="dim">[경기관광공사]포천아트밸리</div><div class="dim">ggtour_artvalley_pocheon</div></td>
+<td class="num">0</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_356_0_view_250.jpg" alt=""></td>
+<td>543파일 · 18.6MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/356/0/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O356-0"><label><input type="radio" name="vO356-0" value="restore"> DB행 복구</label><label><input type="radio" name="vO356-0" value="delete"> S3 삭제</label><label><input type="radio" name="vO356-0" value="hold"> 보류</label><label><input type="radio" name="vO356-0" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O356-0"></div></td></tr><tr data-k="O93-42" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">42</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_42_view_250.jpg" alt=""></td>
+<td>553파일 · 18.6MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/42/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-42"><label><input type="radio" name="vO93-42" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-42" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-42" value="hold"> 보류</label><label><input type="radio" name="vO93-42" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-42"></div></td></tr><tr data-k="O1203-0" data-sev="warn">
+<td class="num">1203<div class="dim">[경기관광공사]동구릉</div><div class="dim">ggtour_donggureung_royal_tomb</div></td>
+<td class="num">0</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1203_0_view_250.jpg" alt=""></td>
+<td>543파일 · 18.2MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1203/0/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1203-0"><label><input type="radio" name="vO1203-0" value="restore"> DB행 복구</label><label><input type="radio" name="vO1203-0" value="delete"> S3 삭제</label><label><input type="radio" name="vO1203-0" value="hold"> 보류</label><label><input type="radio" name="vO1203-0" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1203-0"></div></td></tr><tr data-k="O500-13" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">13</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_13_view_250.jpg" alt=""></td>
+<td>543파일 · 18.1MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/13/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-13"><label><input type="radio" name="vO500-13" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-13" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-13" value="hold"> 보류</label><label><input type="radio" name="vO500-13" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-13"></div></td></tr><tr data-k="O93-52" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">52</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_52_view_250.jpg" alt=""></td>
+<td>553파일 · 17.9MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/52/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-52"><label><input type="radio" name="vO93-52" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-52" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-52" value="hold"> 보류</label><label><input type="radio" name="vO93-52" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-52"></div></td></tr><tr data-k="O500-70" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">70</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_70_view_250.jpg" alt=""></td>
+<td>543파일 · 17.5MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/70/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-70"><label><input type="radio" name="vO500-70" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-70" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-70" value="hold"> 보류</label><label><input type="radio" name="vO500-70" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-70"></div></td></tr><tr data-k="O1655-11" data-sev="err">
+<td class="num">1655<div class="dim">[2024.07.13]경희대학교 추가촬영</div><div class="dim">khu</div></td>
+<td class="num">11</td><td class="dim">—</td>
+<td class="n-err">🔴 XML 이 참조 — DB 행 오삭제 의심<div class="dim">참조있음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1655_11_view_250.jpg" alt=""></td>
+<td>543파일 · 17.3MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1655/11/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1655-11"><label><input type="radio" name="vO1655-11" value="restore"> DB행 복구</label><label><input type="radio" name="vO1655-11" value="delete"> S3 삭제</label><label><input type="radio" name="vO1655-11" value="hold"> 보류</label><label><input type="radio" name="vO1655-11" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1655-11"></div></td></tr><tr data-k="O500-67" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">67</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_67_view_250.jpg" alt=""></td>
+<td>543파일 · 17.3MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/67/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-67"><label><input type="radio" name="vO500-67" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-67" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-67" value="hold"> 보류</label><label><input type="radio" name="vO500-67" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-67"></div></td></tr><tr data-k="O500-68" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">68</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_68_view_250.jpg" alt=""></td>
+<td>543파일 · 16.9MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/68/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-68"><label><input type="radio" name="vO500-68" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-68" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-68" value="hold"> 보류</label><label><input type="radio" name="vO500-68" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-68"></div></td></tr><tr data-k="O1655-9" data-sev="err">
+<td class="num">1655<div class="dim">[2024.07.13]경희대학교 추가촬영</div><div class="dim">khu</div></td>
+<td class="num">9</td><td class="dim">—</td>
+<td class="n-err">🔴 XML 이 참조 — DB 행 오삭제 의심<div class="dim">참조있음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1655_9_view_250.jpg" alt=""></td>
+<td>543파일 · 16.7MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1655/9/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1655-9"><label><input type="radio" name="vO1655-9" value="restore"> DB행 복구</label><label><input type="radio" name="vO1655-9" value="delete"> S3 삭제</label><label><input type="radio" name="vO1655-9" value="hold"> 보류</label><label><input type="radio" name="vO1655-9" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1655-9"></div></td></tr><tr data-k="O500-69" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">69</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_69_view_250.jpg" alt=""></td>
+<td>543파일 · 16.7MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/69/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-69"><label><input type="radio" name="vO500-69" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-69" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-69" value="hold"> 보류</label><label><input type="radio" name="vO500-69" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-69"></div></td></tr><tr data-k="O500-63" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">63</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_63_view_250.jpg" alt=""></td>
+<td>543파일 · 16.6MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/63/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-63"><label><input type="radio" name="vO500-63" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-63" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-63" value="hold"> 보류</label><label><input type="radio" name="vO500-63" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-63"></div></td></tr><tr data-k="O93-45" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">45</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_45_view_250.jpg" alt=""></td>
+<td>553파일 · 16.5MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/45/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-45"><label><input type="radio" name="vO93-45" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-45" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-45" value="hold"> 보류</label><label><input type="radio" name="vO93-45" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-45"></div></td></tr><tr data-k="O93-51" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">51</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_51_view_250.jpg" alt=""></td>
+<td>553파일 · 16.4MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/51/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-51"><label><input type="radio" name="vO93-51" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-51" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-51" value="hold"> 보류</label><label><input type="radio" name="vO93-51" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-51"></div></td></tr><tr data-k="O288-6" data-sev="err">
+<td class="num">288<div class="dim">[KISA] KrCERT/CC - Cyber Emergency Control Team</div><div class="dim">kisa_krcert</div></td>
+<td class="num">6</td><td class="dim">—</td>
+<td class="n-err">🔴 XML 이 참조 — DB 행 오삭제 의심<div class="dim">참조있음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_288_6_view_250.jpg" alt=""></td>
+<td>537파일 · 16.2MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/288/6/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O288-6"><label><input type="radio" name="vO288-6" value="restore"> DB행 복구</label><label><input type="radio" name="vO288-6" value="delete"> S3 삭제</label><label><input type="radio" name="vO288-6" value="hold"> 보류</label><label><input type="radio" name="vO288-6" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O288-6"></div></td></tr><tr data-k="O500-66" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">66</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_66_view_250.jpg" alt=""></td>
+<td>543파일 · 15.8MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/66/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-66"><label><input type="radio" name="vO500-66" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-66" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-66" value="hold"> 보류</label><label><input type="radio" name="vO500-66" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-66"></div></td></tr><tr data-k="O1339-4" data-sev="warn">
+<td class="num">1339<div class="dim">포터블엑스</div><div class="dim">portablex</div></td>
+<td class="num">4</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1339_4_view_250.jpg" alt=""></td>
+<td>543파일 · 15.6MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1339/4/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1339-4"><label><input type="radio" name="vO1339-4" value="restore"> DB행 복구</label><label><input type="radio" name="vO1339-4" value="delete"> S3 삭제</label><label><input type="radio" name="vO1339-4" value="hold"> 보류</label><label><input type="radio" name="vO1339-4" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1339-4"></div></td></tr><tr data-k="O93-58" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">58</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_58_view_250.jpg" alt=""></td>
+<td>553파일 · 15.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/58/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-58"><label><input type="radio" name="vO93-58" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-58" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-58" value="hold"> 보류</label><label><input type="radio" name="vO93-58" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-58"></div></td></tr><tr data-k="O1655-12" data-sev="err">
+<td class="num">1655<div class="dim">[2024.07.13]경희대학교 추가촬영</div><div class="dim">khu</div></td>
+<td class="num">12</td><td class="dim">—</td>
+<td class="n-err">🔴 XML 이 참조 — DB 행 오삭제 의심<div class="dim">참조있음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1655_12_view_250.jpg" alt=""></td>
+<td>543파일 · 14.1MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1655/12/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1655-12"><label><input type="radio" name="vO1655-12" value="restore"> DB행 복구</label><label><input type="radio" name="vO1655-12" value="delete"> S3 삭제</label><label><input type="radio" name="vO1655-12" value="hold"> 보류</label><label><input type="radio" name="vO1655-12" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1655-12"></div></td></tr><tr data-k="O288-7" data-sev="err">
+<td class="num">288<div class="dim">[KISA] KrCERT/CC - Cyber Emergency Control Team</div><div class="dim">kisa_krcert</div></td>
+<td class="num">7</td><td class="dim">—</td>
+<td class="n-err">🔴 XML 이 참조 — DB 행 오삭제 의심<div class="dim">참조있음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_288_7_view_250.jpg" alt=""></td>
+<td>537파일 · 13.4MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/288/7/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O288-7"><label><input type="radio" name="vO288-7" value="restore"> DB행 복구</label><label><input type="radio" name="vO288-7" value="delete"> S3 삭제</label><label><input type="radio" name="vO288-7" value="hold"> 보류</label><label><input type="radio" name="vO288-7" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O288-7"></div></td></tr><tr data-k="O288-10" data-sev="err">
+<td class="num">288<div class="dim">[KISA] KrCERT/CC - Cyber Emergency Control Team</div><div class="dim">kisa_krcert</div></td>
+<td class="num">10</td><td class="dim">—</td>
+<td class="n-err">🔴 XML 이 참조 — DB 행 오삭제 의심<div class="dim">참조있음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_288_10_view_250.jpg" alt=""></td>
+<td>537파일 · 12.8MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/288/10/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O288-10"><label><input type="radio" name="vO288-10" value="restore"> DB행 복구</label><label><input type="radio" name="vO288-10" value="delete"> S3 삭제</label><label><input type="radio" name="vO288-10" value="hold"> 보류</label><label><input type="radio" name="vO288-10" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O288-10"></div></td></tr><tr data-k="O1217-0" data-sev="warn">
+<td class="num">1217<div class="dim">롯데프리미엄아울렛 파주점</div><div class="dim">lotte_premium_outlets_paju</div></td>
+<td class="num">0</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1217_0_view_250.jpg" alt=""></td>
+<td>543파일 · 12.6MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1217/0/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1217-0"><label><input type="radio" name="vO1217-0" value="restore"> DB행 복구</label><label><input type="radio" name="vO1217-0" value="delete"> S3 삭제</label><label><input type="radio" name="vO1217-0" value="hold"> 보류</label><label><input type="radio" name="vO1217-0" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1217-0"></div></td></tr><tr data-k="O93-44" data-sev="warn">
+<td class="num">93<div class="dim">서울창포원</div><div class="dim">changpowon</div></td>
+<td class="num">44</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_93_44_view_250.jpg" alt=""></td>
+<td>553파일 · 12.6MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/93/44/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O93-44"><label><input type="radio" name="vO93-44" value="restore"> DB행 복구</label><label><input type="radio" name="vO93-44" value="delete"> S3 삭제</label><label><input type="radio" name="vO93-44" value="hold"> 보류</label><label><input type="radio" name="vO93-44" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O93-44"></div></td></tr><tr data-k="O31-14" data-sev="warn">
+<td class="num">31<div class="dim">이태원 앤틱 가구거리</div><div class="dim">itaewonantique</div></td>
+<td class="num">14</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_31_14_view_250.jpg" alt=""></td>
+<td>535파일 · 12.6MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/31/14/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O31-14"><label><input type="radio" name="vO31-14" value="restore"> DB행 복구</label><label><input type="radio" name="vO31-14" value="delete"> S3 삭제</label><label><input type="radio" name="vO31-14" value="hold"> 보류</label><label><input type="radio" name="vO31-14" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O31-14"></div></td></tr><tr data-k="O1197-0" data-sev="warn">
+<td class="num">1197<div class="dim">NH 통합IT데이터센터</div><div class="dim">nhit</div></td>
+<td class="num">0</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1197_0_view_250.jpg" alt=""></td>
+<td>543파일 · 12.1MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1197/0/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1197-0"><label><input type="radio" name="vO1197-0" value="restore"> DB행 복구</label><label><input type="radio" name="vO1197-0" value="delete"> S3 삭제</label><label><input type="radio" name="vO1197-0" value="hold"> 보류</label><label><input type="radio" name="vO1197-0" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1197-0"></div></td></tr><tr data-k="O1498-4" data-sev="warn">
+<td class="num">1498<div class="dim">[경기공유서비스]부천 다목적스튜디오</div><div class="dim">gg_bucheonstudio</div></td>
+<td class="num">4</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1498_4_view_250.jpg" alt=""></td>
+<td>543파일 · 11.4MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1498/4/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1498-4"><label><input type="radio" name="vO1498-4" value="restore"> DB행 복구</label><label><input type="radio" name="vO1498-4" value="delete"> S3 삭제</label><label><input type="radio" name="vO1498-4" value="hold"> 보류</label><label><input type="radio" name="vO1498-4" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1498-4"></div></td></tr><tr data-k="O376-0" data-sev="warn">
+<td class="num">376<div class="dim">[경기관광공사]자라섬</div><div class="dim">ggtour_jaraisland</div></td>
+<td class="num">0</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_376_0_view_250.jpg" alt=""></td>
+<td>543파일 · 10.7MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/376/0/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O376-0"><label><input type="radio" name="vO376-0" value="restore"> DB행 복구</label><label><input type="radio" name="vO376-0" value="delete"> S3 삭제</label><label><input type="radio" name="vO376-0" value="hold"> 보류</label><label><input type="radio" name="vO376-0" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O376-0"></div></td></tr><tr data-k="O108-6" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">6</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_108_6_pv.jpg" alt=""></td>
+<td>521파일 · 10.1MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/108/6/pv.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O108-6"><label><input type="radio" name="vO108-6" value="restore"> DB행 복구</label><label><input type="radio" name="vO108-6" value="delete"> S3 삭제</label><label><input type="radio" name="vO108-6" value="hold"> 보류</label><label><input type="radio" name="vO108-6" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O108-6"></div></td></tr><tr data-k="O108-3" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">3</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_108_3_pv.jpg" alt=""></td>
+<td>521파일 · 10.1MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/108/3/pv.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O108-3"><label><input type="radio" name="vO108-3" value="restore"> DB행 복구</label><label><input type="radio" name="vO108-3" value="delete"> S3 삭제</label><label><input type="radio" name="vO108-3" value="hold"> 보류</label><label><input type="radio" name="vO108-3" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O108-3"></div></td></tr><tr data-k="O879-3" data-sev="warn">
+<td class="num">879<div class="dim">이의초등학교</div><div class="dim">eui.es</div></td>
+<td class="num">3</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_879_3_view_250.jpg" alt=""></td>
+<td>213파일 · 10.0MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/879/3/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O879-3"><label><input type="radio" name="vO879-3" value="restore"> DB행 복구</label><label><input type="radio" name="vO879-3" value="delete"> S3 삭제</label><label><input type="radio" name="vO879-3" value="hold"> 보류</label><label><input type="radio" name="vO879-3" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O879-3"></div></td></tr><tr data-k="O693-191" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">191</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_191_view_250.jpg" alt=""></td>
+<td>213파일 · 10.0MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/191/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-191"><label><input type="radio" name="vO693-191" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-191" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-191" value="hold"> 보류</label><label><input type="radio" name="vO693-191" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-191"></div></td></tr><tr data-k="O288-9" data-sev="err">
+<td class="num">288<div class="dim">[KISA] KrCERT/CC - Cyber Emergency Control Team</div><div class="dim">kisa_krcert</div></td>
+<td class="num">9</td><td class="dim">—</td>
+<td class="n-err">🔴 XML 이 참조 — DB 행 오삭제 의심<div class="dim">참조있음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_288_9_view_250.jpg" alt=""></td>
+<td>537파일 · 10.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/288/9/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O288-9"><label><input type="radio" name="vO288-9" value="restore"> DB행 복구</label><label><input type="radio" name="vO288-9" value="delete"> S3 삭제</label><label><input type="radio" name="vO288-9" value="hold"> 보류</label><label><input type="radio" name="vO288-9" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O288-9"></div></td></tr><tr data-k="O1324-0" data-sev="warn">
+<td class="num">1324<div class="dim">[오산시 징검다리교실]오산세교장애인주간보호센터</div><div class="dim">osanedu_osdaycare</div></td>
+<td class="num">0</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1324_0_view_250.jpg" alt=""></td>
+<td>543파일 · 9.8MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1324/0/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1324-0"><label><input type="radio" name="vO1324-0" value="restore"> DB행 복구</label><label><input type="radio" name="vO1324-0" value="delete"> S3 삭제</label><label><input type="radio" name="vO1324-0" value="hold"> 보류</label><label><input type="radio" name="vO1324-0" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1324-0"></div></td></tr><tr data-k="O51-0" data-sev="warn">
+<td class="num">51<div class="dim">대부바다향기테마파크_안산락페스티벌</div><div class="dim">place51</div></td>
+<td class="num">0</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_51_0_view_250.jpg" alt=""></td>
+<td>453파일 · 9.6MB<div class="dim">타일 424장</div>
+<a href="https://look360.kr/files/pano/0/51/0/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O51-0"><label><input type="radio" name="vO51-0" value="restore"> DB행 복구</label><label><input type="radio" name="vO51-0" value="delete"> S3 삭제</label><label><input type="radio" name="vO51-0" value="hold"> 보류</label><label><input type="radio" name="vO51-0" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O51-0"></div></td></tr><tr data-k="O782-0" data-sev="warn">
+<td class="num">782<div class="dim">전북대학교(익산캠퍼스)</div><div class="dim">jbnu_univ</div></td>
+<td class="num">0</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_782_0_view_250.jpg" alt=""></td>
+<td>213파일 · 9.6MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/782/0/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O782-0"><label><input type="radio" name="vO782-0" value="restore"> DB행 복구</label><label><input type="radio" name="vO782-0" value="delete"> S3 삭제</label><label><input type="radio" name="vO782-0" value="hold"> 보류</label><label><input type="radio" name="vO782-0" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O782-0"></div></td></tr><tr data-k="O693-192" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">192</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_192_view_250.jpg" alt=""></td>
+<td>213파일 · 9.4MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/192/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-192"><label><input type="radio" name="vO693-192" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-192" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-192" value="hold"> 보류</label><label><input type="radio" name="vO693-192" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-192"></div></td></tr><tr data-k="O693-193" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">193</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_193_view_250.jpg" alt=""></td>
+<td>213파일 · 9.3MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/193/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-193"><label><input type="radio" name="vO693-193" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-193" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-193" value="hold"> 보류</label><label><input type="radio" name="vO693-193" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-193"></div></td></tr><tr data-k="O693-187" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">187</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_187_view_250.jpg" alt=""></td>
+<td>213파일 · 9.2MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/187/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-187"><label><input type="radio" name="vO693-187" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-187" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-187" value="hold"> 보류</label><label><input type="radio" name="vO693-187" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-187"></div></td></tr><tr data-k="O879-4" data-sev="warn">
+<td class="num">879<div class="dim">이의초등학교</div><div class="dim">eui.es</div></td>
+<td class="num">4</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_879_4_view_250.jpg" alt=""></td>
+<td>213파일 · 8.9MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/879/4/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O879-4"><label><input type="radio" name="vO879-4" value="restore"> DB행 복구</label><label><input type="radio" name="vO879-4" value="delete"> S3 삭제</label><label><input type="radio" name="vO879-4" value="hold"> 보류</label><label><input type="radio" name="vO879-4" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O879-4"></div></td></tr><tr data-k="O790-26" data-sev="warn">
+<td class="num">790<div class="dim">제주국제대학교[전 제주산업정보대학교]</div><div class="dim">jeju2_univ</div></td>
+<td class="num">26</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_790_26_view_250.jpg" alt=""></td>
+<td>213파일 · 8.8MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/790/26/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O790-26"><label><input type="radio" name="vO790-26" value="restore"> DB행 복구</label><label><input type="radio" name="vO790-26" value="delete"> S3 삭제</label><label><input type="radio" name="vO790-26" value="hold"> 보류</label><label><input type="radio" name="vO790-26" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O790-26"></div></td></tr><tr data-k="O790-30" data-sev="warn">
+<td class="num">790<div class="dim">제주국제대학교[전 제주산업정보대학교]</div><div class="dim">jeju2_univ</div></td>
+<td class="num">30</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_790_30_view_250.jpg" alt=""></td>
+<td>213파일 · 8.8MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/790/30/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O790-30"><label><input type="radio" name="vO790-30" value="restore"> DB행 복구</label><label><input type="radio" name="vO790-30" value="delete"> S3 삭제</label><label><input type="radio" name="vO790-30" value="hold"> 보류</label><label><input type="radio" name="vO790-30" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O790-30"></div></td></tr><tr data-k="O323-1" data-sev="err">
+<td class="num">323<div class="dim">(장소명 미조회)</div><div class="dim">?</div></td>
+<td class="num">1</td><td class="dim">—</td>
+<td class="n-err">🔴 XML 이 참조 — DB 행 오삭제 의심<div class="dim">참조있음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_323_1_view_250.jpg" alt=""></td>
+<td>309파일 · 8.8MB<div class="dim">타일 270장</div>
+<a href="https://look360.kr/files/pano/0/323/1/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O323-1"><label><input type="radio" name="vO323-1" value="restore"> DB행 복구</label><label><input type="radio" name="vO323-1" value="delete"> S3 삭제</label><label><input type="radio" name="vO323-1" value="hold"> 보류</label><label><input type="radio" name="vO323-1" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O323-1"></div></td></tr><tr data-k="O874-3" data-sev="warn">
+<td class="num">874<div class="dim">용인심곡초등학교</div><div class="dim">yisimgok.es</div></td>
+<td class="num">3</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_874_3_view_250.jpg" alt=""></td>
+<td>213파일 · 8.8MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/874/3/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O874-3"><label><input type="radio" name="vO874-3" value="restore"> DB행 복구</label><label><input type="radio" name="vO874-3" value="delete"> S3 삭제</label><label><input type="radio" name="vO874-3" value="hold"> 보류</label><label><input type="radio" name="vO874-3" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O874-3"></div></td></tr><tr data-k="O879-1" data-sev="warn">
+<td class="num">879<div class="dim">이의초등학교</div><div class="dim">eui.es</div></td>
+<td class="num">1</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_879_1_view_250.jpg" alt=""></td>
+<td>213파일 · 8.8MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/879/1/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O879-1"><label><input type="radio" name="vO879-1" value="restore"> DB행 복구</label><label><input type="radio" name="vO879-1" value="delete"> S3 삭제</label><label><input type="radio" name="vO879-1" value="hold"> 보류</label><label><input type="radio" name="vO879-1" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O879-1"></div></td></tr><tr data-k="O874-4" data-sev="warn">
+<td class="num">874<div class="dim">용인심곡초등학교</div><div class="dim">yisimgok.es</div></td>
+<td class="num">4</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_874_4_view_250.jpg" alt=""></td>
+<td>213파일 · 8.7MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/874/4/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O874-4"><label><input type="radio" name="vO874-4" value="restore"> DB행 복구</label><label><input type="radio" name="vO874-4" value="delete"> S3 삭제</label><label><input type="radio" name="vO874-4" value="hold"> 보류</label><label><input type="radio" name="vO874-4" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O874-4"></div></td></tr><tr data-k="O760-5" data-sev="warn">
+<td class="num">760<div class="dim">유한대학교</div><div class="dim">yuhan_univ</div></td>
+<td class="num">5</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_760_5_view_250.jpg" alt=""></td>
+<td>213파일 · 8.6MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/760/5/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O760-5"><label><input type="radio" name="vO760-5" value="restore"> DB행 복구</label><label><input type="radio" name="vO760-5" value="delete"> S3 삭제</label><label><input type="radio" name="vO760-5" value="hold"> 보류</label><label><input type="radio" name="vO760-5" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O760-5"></div></td></tr><tr data-k="O693-190" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">190</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_190_view_250.jpg" alt=""></td>
+<td>213파일 · 8.6MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/190/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-190"><label><input type="radio" name="vO693-190" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-190" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-190" value="hold"> 보류</label><label><input type="radio" name="vO693-190" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-190"></div></td></tr><tr data-k="O591-18" data-sev="warn">
+<td class="num">591<div class="dim">계명대학교(대명캠퍼스)</div><div class="dim">kmu2_univ</div></td>
+<td class="num">18</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_591_18_view_250.jpg" alt=""></td>
+<td>213파일 · 8.6MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/591/18/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O591-18"><label><input type="radio" name="vO591-18" value="restore"> DB행 복구</label><label><input type="radio" name="vO591-18" value="delete"> S3 삭제</label><label><input type="radio" name="vO591-18" value="hold"> 보류</label><label><input type="radio" name="vO591-18" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O591-18"></div></td></tr><tr data-k="O874-1" data-sev="warn">
+<td class="num">874<div class="dim">용인심곡초등학교</div><div class="dim">yisimgok.es</div></td>
+<td class="num">1</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_874_1_view_250.jpg" alt=""></td>
+<td>213파일 · 8.6MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/874/1/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O874-1"><label><input type="radio" name="vO874-1" value="restore"> DB행 복구</label><label><input type="radio" name="vO874-1" value="delete"> S3 삭제</label><label><input type="radio" name="vO874-1" value="hold"> 보류</label><label><input type="radio" name="vO874-1" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O874-1"></div></td></tr><tr data-k="O288-8" data-sev="err">
+<td class="num">288<div class="dim">[KISA] KrCERT/CC - Cyber Emergency Control Team</div><div class="dim">kisa_krcert</div></td>
+<td class="num">8</td><td class="dim">—</td>
+<td class="n-err">🔴 XML 이 참조 — DB 행 오삭제 의심<div class="dim">참조있음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_288_8_view_250.jpg" alt=""></td>
+<td>537파일 · 8.5MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/288/8/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O288-8"><label><input type="radio" name="vO288-8" value="restore"> DB행 복구</label><label><input type="radio" name="vO288-8" value="delete"> S3 삭제</label><label><input type="radio" name="vO288-8" value="hold"> 보류</label><label><input type="radio" name="vO288-8" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O288-8"></div></td></tr><tr data-k="O693-177" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">177</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_177_view_250.jpg" alt=""></td>
+<td>213파일 · 8.5MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/177/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-177"><label><input type="radio" name="vO693-177" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-177" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-177" value="hold"> 보류</label><label><input type="radio" name="vO693-177" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-177"></div></td></tr><tr data-k="O693-186" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">186</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_186_view_250.jpg" alt=""></td>
+<td>213파일 · 8.5MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/186/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-186"><label><input type="radio" name="vO693-186" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-186" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-186" value="hold"> 보류</label><label><input type="radio" name="vO693-186" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-186"></div></td></tr><tr data-k="O769-11" data-sev="warn">
+<td class="num">769<div class="dim">인천대학교(제물포캠퍼스)</div><div class="dim">incheon2_univ</div></td>
+<td class="num">11</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_769_11_view_250.jpg" alt=""></td>
+<td>213파일 · 8.2MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/769/11/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O769-11"><label><input type="radio" name="vO769-11" value="restore"> DB행 복구</label><label><input type="radio" name="vO769-11" value="delete"> S3 삭제</label><label><input type="radio" name="vO769-11" value="hold"> 보류</label><label><input type="radio" name="vO769-11" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O769-11"></div></td></tr><tr data-k="O693-0" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">0</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_0_view_250.jpg" alt=""></td>
+<td>213파일 · 8.2MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/0/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-0"><label><input type="radio" name="vO693-0" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-0" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-0" value="hold"> 보류</label><label><input type="radio" name="vO693-0" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-0"></div></td></tr><tr data-k="O879-6" data-sev="warn">
+<td class="num">879<div class="dim">이의초등학교</div><div class="dim">eui.es</div></td>
+<td class="num">6</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_879_6_view_250.jpg" alt=""></td>
+<td>213파일 · 8.2MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/879/6/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O879-6"><label><input type="radio" name="vO879-6" value="restore"> DB행 복구</label><label><input type="radio" name="vO879-6" value="delete"> S3 삭제</label><label><input type="radio" name="vO879-6" value="hold"> 보류</label><label><input type="radio" name="vO879-6" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O879-6"></div></td></tr><tr data-k="O693-195" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">195</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_195_view_250.jpg" alt=""></td>
+<td>213파일 · 8.1MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/195/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-195"><label><input type="radio" name="vO693-195" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-195" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-195" value="hold"> 보류</label><label><input type="radio" name="vO693-195" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-195"></div></td></tr><tr data-k="O693-10" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">10</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_10_view_250.jpg" alt=""></td>
+<td>213파일 · 8.0MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/10/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-10"><label><input type="radio" name="vO693-10" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-10" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-10" value="hold"> 보류</label><label><input type="radio" name="vO693-10" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-10"></div></td></tr><tr data-k="O693-189" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">189</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_189_view_250.jpg" alt=""></td>
+<td>213파일 · 8.0MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/189/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-189"><label><input type="radio" name="vO693-189" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-189" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-189" value="hold"> 보류</label><label><input type="radio" name="vO693-189" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-189"></div></td></tr><tr data-k="O877-1" data-sev="warn">
+<td class="num">877<div class="dim">백록초등학교</div><div class="dim">bn.es</div></td>
+<td class="num">1</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_877_1_view_250.jpg" alt=""></td>
+<td>213파일 · 8.0MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/877/1/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O877-1"><label><input type="radio" name="vO877-1" value="restore"> DB행 복구</label><label><input type="radio" name="vO877-1" value="delete"> S3 삭제</label><label><input type="radio" name="vO877-1" value="hold"> 보류</label><label><input type="radio" name="vO877-1" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O877-1"></div></td></tr><tr data-k="O288-11" data-sev="err">
+<td class="num">288<div class="dim">[KISA] KrCERT/CC - Cyber Emergency Control Team</div><div class="dim">kisa_krcert</div></td>
+<td class="num">11</td><td class="dim">—</td>
+<td class="n-err">🔴 XML 이 참조 — DB 행 오삭제 의심<div class="dim">참조있음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_288_11_view_250.jpg" alt=""></td>
+<td>537파일 · 7.9MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/288/11/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O288-11"><label><input type="radio" name="vO288-11" value="restore"> DB행 복구</label><label><input type="radio" name="vO288-11" value="delete"> S3 삭제</label><label><input type="radio" name="vO288-11" value="hold"> 보류</label><label><input type="radio" name="vO288-11" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O288-11"></div></td></tr><tr data-k="O693-1" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">1</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_1_view_250.jpg" alt=""></td>
+<td>213파일 · 7.9MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/1/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-1"><label><input type="radio" name="vO693-1" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-1" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-1" value="hold"> 보류</label><label><input type="radio" name="vO693-1" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-1"></div></td></tr><tr data-k="O693-180" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">180</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_180_view_250.jpg" alt=""></td>
+<td>213파일 · 7.8MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/180/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-180"><label><input type="radio" name="vO693-180" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-180" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-180" value="hold"> 보류</label><label><input type="radio" name="vO693-180" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-180"></div></td></tr><tr data-k="O873-13" data-sev="warn">
+<td class="num">873<div class="dim">홍익대학교(세종캠퍼스)</div><div class="dim">jochiwon.hongik_univ</div></td>
+<td class="num">13</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_873_13_view_250.jpg" alt=""></td>
+<td>213파일 · 7.7MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/873/13/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O873-13"><label><input type="radio" name="vO873-13" value="restore"> DB행 복구</label><label><input type="radio" name="vO873-13" value="delete"> S3 삭제</label><label><input type="radio" name="vO873-13" value="hold"> 보류</label><label><input type="radio" name="vO873-13" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O873-13"></div></td></tr><tr data-k="O877-3" data-sev="warn">
+<td class="num">877<div class="dim">백록초등학교</div><div class="dim">bn.es</div></td>
+<td class="num">3</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_877_3_view_250.jpg" alt=""></td>
+<td>213파일 · 7.6MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/877/3/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O877-3"><label><input type="radio" name="vO877-3" value="restore"> DB행 복구</label><label><input type="radio" name="vO877-3" value="delete"> S3 삭제</label><label><input type="radio" name="vO877-3" value="hold"> 보류</label><label><input type="radio" name="vO877-3" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O877-3"></div></td></tr><tr data-k="O879-5" data-sev="warn">
+<td class="num">879<div class="dim">이의초등학교</div><div class="dim">eui.es</div></td>
+<td class="num">5</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_879_5_view_250.jpg" alt=""></td>
+<td>213파일 · 7.6MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/879/5/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O879-5"><label><input type="radio" name="vO879-5" value="restore"> DB행 복구</label><label><input type="radio" name="vO879-5" value="delete"> S3 삭제</label><label><input type="radio" name="vO879-5" value="hold"> 보류</label><label><input type="radio" name="vO879-5" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O879-5"></div></td></tr><tr data-k="O693-194" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">194</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_194_view_250.jpg" alt=""></td>
+<td>213파일 · 7.5MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/194/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-194"><label><input type="radio" name="vO693-194" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-194" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-194" value="hold"> 보류</label><label><input type="radio" name="vO693-194" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-194"></div></td></tr><tr data-k="O875-1" data-sev="warn">
+<td class="num">875<div class="dim">해안초등학교</div><div class="dim">haeahn.es</div></td>
+<td class="num">1</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_875_1_view_250.jpg" alt=""></td>
+<td>213파일 · 7.3MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/875/1/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O875-1"><label><input type="radio" name="vO875-1" value="restore"> DB행 복구</label><label><input type="radio" name="vO875-1" value="delete"> S3 삭제</label><label><input type="radio" name="vO875-1" value="hold"> 보류</label><label><input type="radio" name="vO875-1" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O875-1"></div></td></tr><tr data-k="O877-2" data-sev="warn">
+<td class="num">877<div class="dim">백록초등학교</div><div class="dim">bn.es</div></td>
+<td class="num">2</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_877_2_view_250.jpg" alt=""></td>
+<td>213파일 · 7.3MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/877/2/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O877-2"><label><input type="radio" name="vO877-2" value="restore"> DB행 복구</label><label><input type="radio" name="vO877-2" value="delete"> S3 삭제</label><label><input type="radio" name="vO877-2" value="hold"> 보류</label><label><input type="radio" name="vO877-2" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O877-2"></div></td></tr><tr data-k="O874-2" data-sev="warn">
+<td class="num">874<div class="dim">용인심곡초등학교</div><div class="dim">yisimgok.es</div></td>
+<td class="num">2</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_874_2_view_250.jpg" alt=""></td>
+<td>213파일 · 7.2MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/874/2/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O874-2"><label><input type="radio" name="vO874-2" value="restore"> DB행 복구</label><label><input type="radio" name="vO874-2" value="delete"> S3 삭제</label><label><input type="radio" name="vO874-2" value="hold"> 보류</label><label><input type="radio" name="vO874-2" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O874-2"></div></td></tr><tr data-k="O876-3" data-sev="warn">
+<td class="num">876<div class="dim">도평초등학교</div><div class="dim">jejudopyeong.es</div></td>
+<td class="num">3</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_876_3_view_250.jpg" alt=""></td>
+<td>213파일 · 7.2MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/876/3/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O876-3"><label><input type="radio" name="vO876-3" value="restore"> DB행 복구</label><label><input type="radio" name="vO876-3" value="delete"> S3 삭제</label><label><input type="radio" name="vO876-3" value="hold"> 보류</label><label><input type="radio" name="vO876-3" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O876-3"></div></td></tr><tr data-k="O875-2" data-sev="warn">
+<td class="num">875<div class="dim">해안초등학교</div><div class="dim">haeahn.es</div></td>
+<td class="num">2</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_875_2_view_250.jpg" alt=""></td>
+<td>213파일 · 7.2MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/875/2/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O875-2"><label><input type="radio" name="vO875-2" value="restore"> DB행 복구</label><label><input type="radio" name="vO875-2" value="delete"> S3 삭제</label><label><input type="radio" name="vO875-2" value="hold"> 보류</label><label><input type="radio" name="vO875-2" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O875-2"></div></td></tr><tr data-k="O876-2" data-sev="warn">
+<td class="num">876<div class="dim">도평초등학교</div><div class="dim">jejudopyeong.es</div></td>
+<td class="num">2</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_876_2_view_250.jpg" alt=""></td>
+<td>213파일 · 7.0MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/876/2/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O876-2"><label><input type="radio" name="vO876-2" value="restore"> DB행 복구</label><label><input type="radio" name="vO876-2" value="delete"> S3 삭제</label><label><input type="radio" name="vO876-2" value="hold"> 보류</label><label><input type="radio" name="vO876-2" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O876-2"></div></td></tr><tr data-k="O879-2" data-sev="warn">
+<td class="num">879<div class="dim">이의초등학교</div><div class="dim">eui.es</div></td>
+<td class="num">2</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_879_2_view_250.jpg" alt=""></td>
+<td>213파일 · 6.9MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/879/2/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O879-2"><label><input type="radio" name="vO879-2" value="restore"> DB행 복구</label><label><input type="radio" name="vO879-2" value="delete"> S3 삭제</label><label><input type="radio" name="vO879-2" value="hold"> 보류</label><label><input type="radio" name="vO879-2" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O879-2"></div></td></tr><tr data-k="O877-4" data-sev="warn">
+<td class="num">877<div class="dim">백록초등학교</div><div class="dim">bn.es</div></td>
+<td class="num">4</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_877_4_view_250.jpg" alt=""></td>
+<td>213파일 · 6.8MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/877/4/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O877-4"><label><input type="radio" name="vO877-4" value="restore"> DB행 복구</label><label><input type="radio" name="vO877-4" value="delete"> S3 삭제</label><label><input type="radio" name="vO877-4" value="hold"> 보류</label><label><input type="radio" name="vO877-4" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O877-4"></div></td></tr><tr data-k="O876-1" data-sev="warn">
+<td class="num">876<div class="dim">도평초등학교</div><div class="dim">jejudopyeong.es</div></td>
+<td class="num">1</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_876_1_view_250.jpg" alt=""></td>
+<td>213파일 · 6.5MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/876/1/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O876-1"><label><input type="radio" name="vO876-1" value="restore"> DB행 복구</label><label><input type="radio" name="vO876-1" value="delete"> S3 삭제</label><label><input type="radio" name="vO876-1" value="hold"> 보류</label><label><input type="radio" name="vO876-1" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O876-1"></div></td></tr><tr data-k="O437-48" data-sev="warn">
+<td class="num">437<div class="dim">아티타야</div><div class="dim">artitaya</div></td>
+<td class="num">48</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_437_48_view_250.jpg" alt=""></td>
+<td>213파일 · 6.5MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/437/48/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O437-48"><label><input type="radio" name="vO437-48" value="restore"> DB행 복구</label><label><input type="radio" name="vO437-48" value="delete"> S3 삭제</label><label><input type="radio" name="vO437-48" value="hold"> 보류</label><label><input type="radio" name="vO437-48" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O437-48"></div></td></tr><tr data-k="O500-30" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">30</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_30_view_250.jpg" alt=""></td>
+<td>543파일 · 6.2MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/30/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-30"><label><input type="radio" name="vO500-30" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-30" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-30" value="hold"> 보류</label><label><input type="radio" name="vO500-30" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-30"></div></td></tr><tr data-k="O693-188" data-sev="warn">
+<td class="num">693<div class="dim">서울대학교</div><div class="dim">snu_univ</div></td>
+<td class="num">188</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_693_188_view_250.jpg" alt=""></td>
+<td>213파일 · 6.2MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/693/188/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O693-188"><label><input type="radio" name="vO693-188" value="restore"> DB행 복구</label><label><input type="radio" name="vO693-188" value="delete"> S3 삭제</label><label><input type="radio" name="vO693-188" value="hold"> 보류</label><label><input type="radio" name="vO693-188" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O693-188"></div></td></tr><tr data-k="O108-13" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">13</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_108_13_pv.jpg" alt=""></td>
+<td>521파일 · 6.2MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/108/13/pv.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O108-13"><label><input type="radio" name="vO108-13" value="restore"> DB행 복구</label><label><input type="radio" name="vO108-13" value="delete"> S3 삭제</label><label><input type="radio" name="vO108-13" value="hold"> 보류</label><label><input type="radio" name="vO108-13" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O108-13"></div></td></tr><tr data-k="O108-2" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">2</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_108_2_pv.jpg" alt=""></td>
+<td>521파일 · 6.2MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/108/2/pv.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O108-2"><label><input type="radio" name="vO108-2" value="restore"> DB행 복구</label><label><input type="radio" name="vO108-2" value="delete"> S3 삭제</label><label><input type="radio" name="vO108-2" value="hold"> 보류</label><label><input type="radio" name="vO108-2" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O108-2"></div></td></tr><tr data-k="O500-59" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">59</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_59_view_250.jpg" alt=""></td>
+<td>543파일 · 6.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/59/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-59"><label><input type="radio" name="vO500-59" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-59" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-59" value="hold"> 보류</label><label><input type="radio" name="vO500-59" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-59"></div></td></tr><tr data-k="O108-5" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">5</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_108_5_pv.jpg" alt=""></td>
+<td>521파일 · 6.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/108/5/pv.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O108-5"><label><input type="radio" name="vO108-5" value="restore"> DB행 복구</label><label><input type="radio" name="vO108-5" value="delete"> S3 삭제</label><label><input type="radio" name="vO108-5" value="hold"> 보류</label><label><input type="radio" name="vO108-5" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O108-5"></div></td></tr><tr data-k="O875-3" data-sev="warn">
+<td class="num">875<div class="dim">해안초등학교</div><div class="dim">haeahn.es</div></td>
+<td class="num">3</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">XML사본없음-판정불가</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_875_3_view_250.jpg" alt=""></td>
+<td>213파일 · 5.9MB<div class="dim">타일 174장</div>
+<a href="https://look360.kr/files/pano/0/875/3/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O875-3"><label><input type="radio" name="vO875-3" value="restore"> DB행 복구</label><label><input type="radio" name="vO875-3" value="delete"> S3 삭제</label><label><input type="radio" name="vO875-3" value="hold"> 보류</label><label><input type="radio" name="vO875-3" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O875-3"></div></td></tr><tr data-k="O108-7" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">7</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_108_7_pv.jpg" alt=""></td>
+<td>521파일 · 5.9MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/108/7/pv.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O108-7"><label><input type="radio" name="vO108-7" value="restore"> DB행 복구</label><label><input type="radio" name="vO108-7" value="delete"> S3 삭제</label><label><input type="radio" name="vO108-7" value="hold"> 보류</label><label><input type="radio" name="vO108-7" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O108-7"></div></td></tr><tr data-k="O500-62" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">62</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_62_view_250.jpg" alt=""></td>
+<td>543파일 · 5.9MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/62/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-62"><label><input type="radio" name="vO500-62" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-62" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-62" value="hold"> 보류</label><label><input type="radio" name="vO500-62" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-62"></div></td></tr><tr data-k="O500-61" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">61</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_61_view_250.jpg" alt=""></td>
+<td>543파일 · 5.6MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/61/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-61"><label><input type="radio" name="vO500-61" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-61" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-61" value="hold"> 보류</label><label><input type="radio" name="vO500-61" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-61"></div></td></tr><tr data-k="O1357-113" data-sev="warn">
+<td class="num">1357<div class="dim">[K-가든]역사박물관</div><div class="dim">look360test</div></td>
+<td class="num">113</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1357_113_view_250.jpg" alt=""></td>
+<td>543파일 · 5.3MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1357/113/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1357-113"><label><input type="radio" name="vO1357-113" value="restore"> DB행 복구</label><label><input type="radio" name="vO1357-113" value="delete"> S3 삭제</label><label><input type="radio" name="vO1357-113" value="hold"> 보류</label><label><input type="radio" name="vO1357-113" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1357-113"></div></td></tr><tr data-k="O108-4" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">4</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_108_4_pv.jpg" alt=""></td>
+<td>521파일 · 5.2MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/108/4/pv.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O108-4"><label><input type="radio" name="vO108-4" value="restore"> DB행 복구</label><label><input type="radio" name="vO108-4" value="delete"> S3 삭제</label><label><input type="radio" name="vO108-4" value="hold"> 보류</label><label><input type="radio" name="vO108-4" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O108-4"></div></td></tr><tr data-k="O108-9" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">9</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_108_9_pv.jpg" alt=""></td>
+<td>521파일 · 4.8MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/108/9/pv.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O108-9"><label><input type="radio" name="vO108-9" value="restore"> DB행 복구</label><label><input type="radio" name="vO108-9" value="delete"> S3 삭제</label><label><input type="radio" name="vO108-9" value="hold"> 보류</label><label><input type="radio" name="vO108-9" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O108-9"></div></td></tr><tr data-k="O500-64" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">64</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_64_view_250.jpg" alt=""></td>
+<td>543파일 · 4.7MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/64/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-64"><label><input type="radio" name="vO500-64" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-64" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-64" value="hold"> 보류</label><label><input type="radio" name="vO500-64" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-64"></div></td></tr><tr data-k="O500-65" data-sev="warn">
+<td class="num">500<div class="dim">[예스파크 이천도자예술마을]평강도요</div><div class="dim">pyoungkang_ceramics</div></td>
+<td class="num">65</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_500_65_view_250.jpg" alt=""></td>
+<td>543파일 · 4.2MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/500/65/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O500-65"><label><input type="radio" name="vO500-65" value="restore"> DB행 복구</label><label><input type="radio" name="vO500-65" value="delete"> S3 삭제</label><label><input type="radio" name="vO500-65" value="hold"> 보류</label><label><input type="radio" name="vO500-65" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O500-65"></div></td></tr><tr data-k="O1357-40" data-sev="warn">
+<td class="num">1357<div class="dim">[K-가든]역사박물관</div><div class="dim">look360test</div></td>
+<td class="num">40</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_1_1357_40_view_250.jpg" alt=""></td>
+<td>543파일 · 4.2MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/1/1357/40/view_250.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O1357-40"><label><input type="radio" name="vO1357-40" value="restore"> DB행 복구</label><label><input type="radio" name="vO1357-40" value="delete"> S3 삭제</label><label><input type="radio" name="vO1357-40" value="hold"> 보류</label><label><input type="radio" name="vO1357-40" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O1357-40"></div></td></tr><tr data-k="O108-8" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">8</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_108_8_pv.jpg" alt=""></td>
+<td>521파일 · 3.9MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/108/8/pv.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O108-8"><label><input type="radio" name="vO108-8" value="restore"> DB행 복구</label><label><input type="radio" name="vO108-8" value="delete"> S3 삭제</label><label><input type="radio" name="vO108-8" value="hold"> 보류</label><label><input type="radio" name="vO108-8" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O108-8"></div></td></tr><tr data-k="O108-10" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">10</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_108_10_pv.jpg" alt=""></td>
+<td>521파일 · 3.8MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/108/10/pv.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O108-10"><label><input type="radio" name="vO108-10" value="restore"> DB행 복구</label><label><input type="radio" name="vO108-10" value="delete"> S3 삭제</label><label><input type="radio" name="vO108-10" value="hold"> 보류</label><label><input type="radio" name="vO108-10" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O108-10"></div></td></tr><tr data-k="O108-12" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">12</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_108_12_pv.jpg" alt=""></td>
+<td>521파일 · 2.8MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/108/12/pv.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O108-12"><label><input type="radio" name="vO108-12" value="restore"> DB행 복구</label><label><input type="radio" name="vO108-12" value="delete"> S3 삭제</label><label><input type="radio" name="vO108-12" value="hold"> 보류</label><label><input type="radio" name="vO108-12" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O108-12"></div></td></tr><tr data-k="O108-11" data-sev="warn">
+<td class="num">108<div class="dim">[VR웹툰] 누구나 아는 고양이</div><div class="dim">vrwebtoon_nuacat2</div></td>
+<td class="num">11</td><td class="dim">—</td>
+<td class="dim">참조 없음<div class="dim">참조없음</div></td>
+<td><img loading="lazy" src="assets/2026-11-26-db-s3-sync-review/thumbs/pano_0_108_11_pv.jpg" alt=""></td>
+<td>521파일 · 2.0MB<div class="dim">타일 504장</div>
+<a href="https://look360.kr/files/pano/0/108/11/pv.jpg" target="_blank" rel="noopener">원본↗</a></td>
+<td><div class="vg" data-key="O108-11"><label><input type="radio" name="vO108-11" value="restore"> DB행 복구</label><label><input type="radio" name="vO108-11" value="delete"> S3 삭제</label><label><input type="radio" name="vO108-11" value="hold"> 보류</label><label><input type="radio" name="vO108-11" value="ok"> 정상</label><input class="memo" placeholder="메모" data-key="O108-11"></div></td></tr></tbody></table>
+
+</div><script>
+const K='l3dbs3review';
+const st=JSON.parse(localStorage.getItem(K)||'{}');
+function save(){localStorage.setItem(K,JSON.stringify(st));}
+document.querySelectorAll('.vg').forEach(g=>{
+  const k=g.dataset.key, s=st[k]||{};
+  g.querySelectorAll('input[type=radio]').forEach(r=>{
+    if(s.v===r.value) r.checked=true;
+    r.addEventListener('change',()=>{st[k]={...(st[k]||{}),v:r.value};save();mark();});
+  });
+  const m=g.querySelector('.memo');
+  if(s.m) m.value=s.m;
+  m.addEventListener('input',()=>{st[k]={...(st[k]||{}),m:m.value};save();});
+});
+function mark(){
+  let done=0,all=0;
+  document.querySelectorAll('tr[data-k]').forEach(tr=>{
+    all++; const s=st[tr.dataset.k];
+    const d=!!(s&&s.v); if(d)done++;
+    tr.classList.toggle('done',d);
+  });
+  document.getElementById('cnt').textContent=`판정 ${done} / ${all}`;
+  apply();
+}
+let F='all';
+function apply(){
+  document.querySelectorAll('tr[data-k]').forEach(tr=>{
+    const s=st[tr.dataset.k], d=!!(s&&s.v);
+    let show = F==='all'?true : F==='undone'? !d : tr.dataset.sev===F;
+    tr.style.display=show?'':'none';
+  });
+}
+document.querySelectorAll('.tools button[data-f]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tools button[data-f]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); F=b.dataset.f; apply();
+}));
+document.getElementById('exp').addEventListener('click',()=>{
+  const o=document.getElementById('out');
+  const rows=[...document.querySelectorAll('tr[data-k]')].map(tr=>{
+    const k=tr.dataset.k,s=st[k]; if(!s||!s.v)return null;
+    const [t,rest]=[k[0],k.slice(1)]; const [p,sc]=rest.split('-');
+    return {type:t==='G'?'ghost_db_row':'orphan_s3_folder',place:+p,scene:+sc,verdict:s.v,memo:s.m||''};
+  }).filter(Boolean);
+  o.style.display='block';
+  o.value=JSON.stringify({generated:new Date().toISOString(),count:rows.length,verdicts:rows},null,1);
+  o.select();
+});
+document.getElementById('clr').addEventListener('click',()=>{
+  if(!confirm('판정을 모두 지울까요?'))return;
+  localStorage.removeItem(K); location.reload();
+});
+document.addEventListener('click',ev=>{if(ev.target.tagName==='IMG')ev.target.classList.toggle('big');});
+mark();
+</script></body></html>
