@@ -91,3 +91,13 @@
   from = "/reports/translation-review"
   to = "/reports/2026-11-27-translation-full-review.html"
   status = 200
+
+# ===== 폐기: /reports/review (검수 세션 허브) — 2026-11-27 오너 결정 =====
+# index.html 카드와 영구 중복이고 손으로 갱신해야 해서 금방 낡았다.
+# 대체: index.html 의 카테고리 섹션 data-cat="judge" 「🔴 판정 필요 · 오너 결정 대기」
+# (홈·전체 목록·검색·📦 아카이브가 자동으로 붙는다). 공유된 링크는 홈으로 보낸다.
+[[redirects]]
+  from = "/reports/review"
+  to = "/#/list?cat=judge"
+  status = 301
+  force = true
