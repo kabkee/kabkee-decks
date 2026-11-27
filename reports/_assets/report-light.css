@@ -1,0 +1,110 @@
+/* kabkee-decks 리포트 공통 테마 — «밝게» 가 기본 (2026-11-27 오너 결정)
+ *
+ * 왜: 리포트 페이지마다 색을 직접 박아 넣어서 어두운 페이지와 밝은 페이지가 뒤섞였다.
+ *     오너는 밝은 쪽을 쓴다 — 일부러 어두워야 할 이유(사진·영상 화질 비교 등)가 없으면 밝게 만든다.
+ *
+ * 쓰는 법 (새로 만드는 reports/*.html):
+ *   <link rel="stylesheet" href="/reports/_assets/report-light.css">
+ *   <script src="/reports/_assets/report-theme.js" defer></script>   ← 우상단 밝게/어둡게 토글
+ *   그리고 색은 직접 쓰지 말고 아래 변수(var(--bg) 등)를 쓴다.
+ *
+ * 파일 하나만 떼어 보낼 일이 있으면 이 내용을 <style> 로 인라인해도 된다.
+ * 🚫 themes/ 폴더에는 두지 말 것 — build-dist.sh 허용 목록에서 빠져 배포되지 않는다.
+ */
+
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;          /* 페이지 배경 */
+  --panel: #ffffff;       /* 카드·박스 */
+  --panel-2: #f1f3f6;     /* 한 단계 눌린 면(표 머리글·코드) */
+  --line: #e3e6eb;        /* 테두리·구분선 */
+  --tx: #1f2430;          /* 본문 글자 */
+  --dim: #5b6473;         /* 흐린 글자(설명·단위) */
+  --accent: #1d4ed8;      /* 링크·강조 */
+  --accent-bg: #eef4ff;
+  --ok: #15803d;   --ok-bg: #f0fdf4;
+  --warn: #b45309; --warn-bg: #fff7ed;
+  --err: #b91c1c;  --err-bg: #fef2f2;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
+  --radius: 10px;
+}
+
+/* 토글로 고른 어두운 화면 — 기본값이 아니라 «선택» 이다 */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f172a; --panel: #1e293b; --panel-2: #172033;
+  --line: #334155; --tx: #e2e8f0; --dim: #94a3b8;
+  --accent: #93c5fd; --accent-bg: #1e3a5f;
+  --ok: #86efac;   --ok-bg: #14321f;
+  --warn: #fcd34d; --warn-bg: #3a2c10;
+  --err: #fca5a5;  --err-bg: #3b1518;
+  --shadow: none;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--tx);
+  font: 15px/1.7 -apple-system, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+.w { max-width: 1100px; margin: 0 auto; padding: 26px 22px 80px; }
+
+h1 { font-size: 1.7em; margin: .2em 0 .3em; letter-spacing: -.01em; }
+h2 { font-size: 1.2em; margin: 2em 0 .6em; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.02em; margin: 1.6em 0 .4em; }
+p { margin: .6em 0; }
+a { color: var(--accent); text-underline-offset: 2px; }
+.muted { color: var(--dim); }
+small { color: var(--dim); }
+code { background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: .92em; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+
+/* 카드·박스 */
+.box, .card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 13px 16px; box-shadow: var(--shadow);
+}
+.box + .box { margin-top: 10px; }
+
+/* 숫자 타일 */
+.kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin: 16px 0; }
+.kpi .k { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
+.kpi .k b { display: block; font-size: 1.5em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.kpi .k small { display: block; }
+
+/* 표 */
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .94em; background: var(--panel); }
+th, td { border-bottom: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+thead th, th { background: var(--panel-2); color: var(--dim); font-weight: 600; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:hover { background: var(--accent-bg); }
+
+/* 배지·상태 */
+.badge { display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: .8em; font-weight: 700; background: var(--accent-bg); color: var(--accent); }
+.ok   { color: var(--ok); }   .ok-box   { background: var(--ok-bg);   border-left: 3px solid var(--ok); }
+.warn { color: var(--warn); } .warn-box { background: var(--warn-bg); border-left: 3px solid var(--warn); }
+.err  { color: var(--err); }  .err-box  { background: var(--err-bg);  border-left: 3px solid var(--err); }
+.ok-box, .warn-box, .err-box { border-radius: 8px; padding: 11px 14px; margin: 10px 0; }
+
+/* 버튼·입력 */
+.cta, button, select, input[type="text"], input[type="search"] {
+  font: inherit; border: 1px solid var(--line); border-radius: 9px;
+  background: var(--panel); color: var(--tx); padding: 8px 14px;
+}
+.cta { display: inline-block; text-decoration: none; font-weight: 700; background: var(--accent); color: #fff; border-color: transparent; }
+/* 어두운 화면에서는 강조색이 밝아지므로 버튼 글자를 어둡게 — 대비 확보 */
+[data-theme="dark"] .cta:not(.ghost) { color: #0b1220; }
+.cta.ghost { background: var(--panel); color: var(--tx); border-color: var(--line); }
+button { cursor: pointer; }
+button:hover, .cta:hover { filter: brightness(.97); }
+
+img { max-width: 100%; height: auto; }
+
+@media (max-width: 760px) {
+  .w { padding: 18px 14px 60px; }
+  h1 { font-size: 1.4em; }
+}
+@media print {
+  body { background: #fff; }
+  .theme-toggle { display: none !important; }
+}
