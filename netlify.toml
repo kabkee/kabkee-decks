@@ -33,6 +33,15 @@
   from = "/reports/place-scores/v3"
   to = "/reports/2026-11-18-place-guide-scores.html"
   status = 200
+# 2026-11-27 v4 전체(Opus) — 보고서 + 전체 항목 보기(목록·상세, d/{place_uid}.js 를 절대 경로로 불러온다)
+[[redirects]]
+  from = "/reports/content-v4"
+  to = "/reports/2026-11-27-content-v4-report.html"
+  status = 200
+[[redirects]]
+  from = "/reports/place-scores/v4-all"
+  to = "/reports/content-v4-all/index.html"
+  status = 200
 [[redirects]]
   from = "/reports/place-scores/v4-opus"
   to = "/reports/2026-11-27-content-intro-v4-opus.html"
