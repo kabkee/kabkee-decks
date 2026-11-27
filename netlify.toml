@@ -52,3 +52,11 @@
   from = "/reports/translation-deck"
   to = "/reports/2026-11-25-translation-mistranslation.html"
   status = 200
+
+# ===== 장소 번역 전수 검수 페이지 + 피드백 CMS (2026-11-27 · IND-9870) =====
+# 피드백 저장: netlify/functions/review.mjs (/api/review · Blobs "item-review" 추가 전용 기록)
+# 🚫 같은 이름의 폴더를 만들지 말 것 — 폴더와 파일이 같은 이름이면 pretty URL 이 충돌한다.
+[[redirects]]
+  from = "/reports/translation-review"
+  to = "/reports/2026-11-27-translation-full-review.html"
+  status = 200
