@@ -15,11 +15,17 @@
 
 # ===== 장소 글 검토 페이지 — 버전별 공유 주소 (2026-11-18 오너 요청) =====
 # 파일 이름(날짜 포함) 대신 고정 주소로 링크를 공유한다. status 200 = rewrite(주소창은 공유 주소 그대로).
-#   /reports/place-scores     → 현재 버전(v4 콘텐츠 소개글, 2026-11-27) · 새 버전이 나오면 이 줄만 바꾼다
-#   /reports/place-scores/v1  → v1 블로그 감성 4편(보관)
-#   /reports/place-scores/v2  → v2 현장 리포트 10편(보관)
-#   /reports/place-scores/v3  → v3 가이드 10편(보관)
-#   /reports/place-scores/v4  → v4 콘텐츠 소개글 10편 (생성: look360_content_studio/scripts/visitor-place-text/render-content-v4.mjs)
+# 🔒 버전은 모두 이 한 갈래(/reports/place-scores/*) 아래 «카테고리(탭)» 로만 늘린다 — 2026-11-27 오너 결정.
+#    새 버전이 생겼다고 /reports/xxx 같은 최상위 주소나 index.html 에 별도 카드를 만들지 말 것.
+#    (index.html 은 「장소 글 검토 순위 (버전별)」 카드 1장만 유지 → 다른 덱과 같이 📦 아카이브 가능)
+#   /reports/place-scores            → 현재 버전 · 새 버전이 나오면 이 줄만 바꾼다
+#   /reports/place-scores/v1         → v1 블로그 감성 4편(보관)
+#   /reports/place-scores/v2         → v2 현장 리포트 10편(보관)
+#   /reports/place-scores/v3         → v3 가이드 10편(보관)
+#   /reports/place-scores/v4         → v4 콘텐츠 소개글 시범 10편(Sonnet) (생성: look360_content_studio/scripts/visitor-place-text/render-content-v4.mjs)
+#   /reports/place-scores/v4-opus    → v4 시범 10편 Opus 비교판
+#   /reports/place-scores/v4-report  → v4 전체 1,636곳 생성 보고서(사용량·결과물) · 현재
+#   /reports/place-scores/v4-all     → v4 전체 1,636곳 항목 검수(기존 글 ‖ v4 나란히 · d/{place_uid}.js)
 # 생성: look360_content_studio/scripts/visitor-place-text/version-nav.mjs (탭이 이 주소를 절대 경로로 가리킨다)
 [[redirects]]
   from = "/reports/place-scores/v1"
@@ -33,9 +39,16 @@
   from = "/reports/place-scores/v3"
   to = "/reports/2026-11-18-place-guide-scores.html"
   status = 200
-# 2026-11-27 v4 전체(Opus) — 보고서 + 전체 항목 보기(목록·상세, d/{place_uid}.js 를 절대 경로로 불러온다)
+# 2026-11-27 v4 전체(Opus) — 보고서 + 전체 항목 검수(목록·상세, d/{place_uid}.js 를 절대 경로로 불러온다)
+# 어제 잠깐 쓰인 최상위 주소는 폐기 — 공유된 링크가 죽지 않게 탭 주소로 영구 이전만 남긴다(2026-11-27)
 [[redirects]]
   from = "/reports/content-v4"
+  to = "/reports/place-scores/v4-report"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/reports/place-scores/v4-report"
   to = "/reports/2026-11-27-content-v4-report.html"
   status = 200
 [[redirects]]
@@ -52,7 +65,7 @@
   status = 200
 [[redirects]]
   from = "/reports/place-scores"
-  to = "/reports/2026-11-27-content-intro-v4.html"
+  to = "/reports/2026-11-27-content-v4-report.html"
   status = 200
 
 # ===== 레거시 번역 문제 문구 수정 요청 페이지 (2026-11-25 · IND-9870) =====

@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#111827;color:#e5e7eb;font:14px/1.65 -apple-system,"Pretendard","Noto Sans KR",sans-serif}a{color:#93c5fd}
 .top{position:sticky;top:0;background:#0b1220;border-bottom:1px solid #1f2937;padding:10px 16px;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .top h1{font-size:1.05em;margin:0 10px 0 0}.top input,.top select{background:#111827;color:#e5e7eb;border:1px solid #374151;border-radius:8px;padding:6px 10px;font:inherit}
-.wrap{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - 54px)}.list{overflow:auto;border-right:1px solid #1f2937}
+.wrap{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - 54px - var(--vnh,124px))}.list{overflow:auto;border-right:1px solid #1f2937}
 .it{padding:8px 12px;border-bottom:1px solid #1f2937;cursor:pointer}.it:hover,.it.on{background:#1f2937}.it b{display:block}.it small{color:#9ca3af}
 .det{overflow:auto;padding:16px 22px}.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{background:#0b1220;border:1px solid #1f2937;border-radius:10px;padding:10px 14px}
 .box h4{margin:0 0 6px;font-size:.78em;color:#fbbf24}.box.old h4{color:#9ca3af}.box p{margin:.4em 0}.muted{color:#6b7280}.tabs{display:flex;gap:6px;margin:14px 0 8px;flex-wrap:wrap}
@@ -23,7 +23,17 @@ h2{margin:0 0 4px}.meta{color:#9ca3af;font-size:.85em;margin-bottom:10px}pre{whi
 .prog{height:6px;background:#1f2937;border-radius:99px;overflow:hidden;flex:1;min-width:120px;max-width:260px}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,#4ade80,#60a5fa)}
 #exp{width:100%;height:120px;background:#0b1220;color:#9fe3bb;border:1px solid #1f2937;border-radius:8px;padding:8px;font:12px/1.5 ui-monospace,monospace;margin-top:8px;display:none}
-</style></head><body>
+</style></head><body><!-- version-nav:start --><style>
+.vn{background:#0b1220;border-bottom:1px solid #1f2937}.vn .w{max-width:1180px;margin:0 auto;padding:10px 24px 0;display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}
+.vn .lbl{color:#6b7280;font-size:.72em;margin:0 8px 10px 0}
+.vn-tab{display:flex;flex-direction:column;padding:8px 16px 9px;border-radius:10px 10px 0 0;color:#9ca3af;text-decoration:none;border:1px solid transparent;border-bottom:0}
+.vn-tab b{font-size:.86em;font-weight:700}.vn-tab small{font-size:.68em;opacity:.85}
+.vn-tab:hover{color:#e5e7eb;background:#111827;text-decoration:none}.vn-tab.on{background:#111827;color:#fff;border-color:#374151}.vn-tab.on b{color:#fbbf24}
+.vn-copy{margin:0 0 9px auto;padding:6px 12px;border-radius:8px;border:1px solid #374151;background:#111827;color:#d1d5db;font:inherit;font-size:.74em;cursor:pointer}.vn-copy:hover{color:#fff;border-color:#6b7280}
+@media(max-width:760px){.vn .w{padding:8px 14px 0}.vn-tab{padding:7px 10px 8px}}
+</style><nav class="vn" aria-label="버전"><div class="w"><span class="lbl">글 버전</span><a class="vn-tab" href="/reports/place-scores/v1"><b>v1 · 블로그 감성</b><small>감상 에세이 · 시범 4편 · 보관</small></a><a class="vn-tab" href="/reports/place-scores/v2"><b>v2 · 현장 리포트</b><small>촬영 기록·현장 기록·확인 시설 · 시범 10편 · 보관</small></a><a class="vn-tab" href="/reports/place-scores/v3"><b>v3 · 가이드</b><small>웹 조사·장면별 가이드·검수 정보 · 시범 10편 · 보관</small></a><a class="vn-tab" href="/reports/place-scores/v4"><b>v4 · 시범 10곳</b><small>콘텐츠 소개글 시범 · Sonnet/Opus 비교</small></a><a class="vn-tab" href="/reports/place-scores/v4-report"><b>v4 · 전체 보고서</b><small>Opus 5.5 전수 1,636곳 · 현재</small></a><a class="vn-tab on" href="/reports/place-scores/v4-all" aria-current="page"><b>v4 · 전체 검수</b><small>기존 글 ‖ v4 · 1,636곳 검수</small></a><button type="button" class="vn-copy" data-route="/reports/place-scores/v4-all" title="https://kabkee-decks.netlify.app/reports/place-scores/v4-all">🔗 이 버전 링크 복사</button></div></nav><script>
+document.querySelector('.vn-copy').addEventListener('click',async(e)=>{const b=e.currentTarget,u=location.origin+b.dataset.route;try{await navigator.clipboard.writeText(u);b.textContent='✅ 복사됨 · '+u}catch(_){b.textContent=u}setTimeout(()=>{b.textContent='🔗 이 버전 링크 복사'},4000)});
+</script><script>(function(){var fit=function(){var w=document.querySelector(".wrap");if(!w)return;if(innerWidth<=800){w.style.height="";return;}w.style.height=Math.max(320,innerHeight-w.getBoundingClientRect().top-window.scrollY)+"px";};addEventListener("resize",fit);addEventListener("load",fit);document.addEventListener("DOMContentLoaded",fit);})();</script><!-- version-nav:end -->
 <div class="top"><h1>콘텐츠 소개글 v4 · Opus 5.5 · 전체 <span id="cnt"></span></h1>
 <input id="q" placeholder="장소명·place_uid 검색" size="24"><select id="f"><option value="">전체</option><option value="prev">기존 설명 있음(덮어쓰기)</option><option value="new">기존 설명 없음(신규)</option></select><select id="rv"><option value="">검수 전체</option><option value="todo">안 본 것(↩되돌림 포함)</option><option value="seen">봤지만 미판정</option><option value="done">검수완료</option><option value="hold">보류·문제</option></select><span class="prog"><i id="pbar" style="width:0%"></i></span><span class="muted" id="pnum"></span><button id="expb" style="background:#1f2937;color:#e5e7eb;border:1px solid #374151;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit">판정 내보내기</button>
 <span class="muted">🔒 DB 미반영 검수본 · 왼쪽=기존 l3 값, 오른쪽=v4 · 생성 2026-11-27 11:15Z</span></div>
