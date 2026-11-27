@@ -1,0 +1,228 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>갈 곳 없는 화살표 — 오너 선택 12건 (IND-10060)</title><style>
+:root{--bg:#0f1115;--card:#171a21;--line:#272b35;--tx:#e6e8ee;--dim:#8d95a4;--err:#ff6b6b;--warn:#ffc14d;--ok:#4ad98b;--hi:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 16px 90px}
+h1{font-size:21px;margin:0 0 4px} .sub{color:var(--dim);margin-bottom:16px}
+.tools{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:9;display:flex;gap:9px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px}
+button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:99px;padding:7px 13px;cursor:pointer;font:inherit;font-size:13.5px}
+button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.prog{height:7px;background:#232735;border-radius:99px;overflow:hidden;flex:1;min-width:120px;max-width:300px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#4ade80,#60a5fa)}
+.note{background:#1b1f28;border:1px solid var(--line);border-left:3px solid var(--hi);border-radius:8px;padding:11px 14px;font-size:13.5px;margin-bottom:18px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;padding:14px 16px}
+.q.done{border-color:#2a6b45}
+.q h2{font-size:16px;margin:0 0 4px} .q h2 small{color:var(--dim);font-weight:400;font-size:12.5px}
+.st{font-size:13px;margin-right:4px} .st.ok{color:var(--ok)}
+.pr{color:var(--dim);font-size:13px;margin:0 0 12px;white-space:pre-wrap}
+.hsrow{border-top:1px dashed var(--line);padding:10px 0}
+.hsid{font-size:12px;color:var(--dim);margin-bottom:6px}
+.flow{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.arrow{align-self:center;color:var(--err);font-size:20px;text-align:center}
+.arrow .broken{font-size:10.5px;color:var(--err)}
+.sg{width:168px;background:#0f1218;border:1px solid var(--line);border-radius:9px;padding:7px}
+.sg.plain{display:flex;flex-direction:column;justify-content:center;min-height:120px}
+.sg img{width:100%;border-radius:6px;display:block;cursor:zoom-in}
+.sg img.big{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,860px);z-index:50;box-shadow:0 0 0 9999px rgba(0,0,0,.8)}
+.sn{font-size:12.5px;font-weight:600;margin-top:5px;line-height:1.35}
+.sm{font-size:11px;color:var(--dim);margin-top:2px}
+.bd{display:inline-block;font-size:9.5px;padding:1px 5px;border-radius:4px;margin-right:4px;vertical-align:1px}
+.bd.from{background:#1e3a5f;color:#9ecbff} .bd.old{background:#5c1d1d;color:#ffb4b4} .bd.cand{background:#1d4a2e;color:#9ff0bd}
+.cands{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.pick{display:block;margin-top:6px;font-size:12px;cursor:pointer;color:var(--dim)}
+.pick:has(input:checked){color:#fff;font-weight:700}
+.lk{margin-top:4px;font-size:11.5px} a{color:#7cc1ff}
+.nothumb{color:var(--dim);font-size:11.5px;padding:24px 4px;text-align:center}
+.memo{width:100%;margin-top:11px;background:#0f1218;border:1px solid var(--line);color:var(--tx);border-radius:7px;padding:6px 9px;font:inherit;font-size:12.5px}
+#out{width:100%;height:160px;background:#0b0d11;color:#9fe3bb;border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,monospace;margin-top:10px;display:none}
+</style></head><body><div class="wrap">
+<h1>갈 곳 없는 화살표 — 오너 선택 12건</h1>
+<div class="sub">2026-11-27 · 끊긴 화살표 103개 중 «자동 교체에서 빠진» 17개(10투어) · <b>IND-10060</b> 카드 <code>9dede98f</code></div>
+
+<div class="note">📌 <b>보는 법</b> — 줄마다 <b>출발 장면 → 지금 가리키는 장면(갈 곳 없음)</b> 이 나오고, 아래에 <b>후보 장면 썸네일</b>이 나란히 놓여. 썸네일을 누르면 크게 보고, 「열어보기↗」로 운영 화면을 직접 열 수 있어.<br>
+🔑 후보 이름이 똑같은 경우(예: 투어 1761 「실내작업실」 4개)는 <b>썸네일로 구분</b>해야 해 — 그래서 이 페이지를 만들었어.<br>
+✅ 고른 결과는 브라우저에 자동 저장되고, <b>「선택 내보내기」</b>로 JSON 을 떠서 뮤뮤에게 주면 카드에 그대로 답하고 집행할게. 애매하면 <b>「그대로 두기」</b>도 정답이야.</div>
+
+<div class="tools">
+<span class="prog"><i id="pbar" style="width:0%"></i></span>
+<span class="dim" id="cnt">0 / 12</span>
+<button data-f="all" class="primary">전체</button>
+<button data-f="todo">미선택만</button>
+<button class="primary" id="exp" style="margin-left:auto">선택 내보내기</button>
+<button id="clr">초기화</button>
+</div>
+<textarea id="out" readonly></textarea>
+
+<section class="q" data-q="t849">
+<header><h2><span class="st" id="st-t849">🟡 미선택</span> 광명경영회계고등학교 <small>투어 849 · 창의경영고등학교 · 🔒비공개</small></h2>
+<p class="pr">🔗 확인 자료(투어별 표): https://kabkee-main.tailfe017f.ts.net:8443/api/attachments/c73557c2-49c0-4414-bc4b-80149d5a1f0d/content
+
+갈 곳 없는 화살표 중 자동 교체에서 빠진 17개(12투어)야. 행마다 새 목적지를 골라줘. 고른 것만 35개와 같은 방식(도착 시선 0 · 되돌리기 SQL · 재생성 · 독립 QC)으로 고칠게. 애매하면 「그대로 두기」를 골라도 돼.
+
+투어 849 광명경영회계고등학교 · 핫스팟 7887(GBS Studio→)·7890(다솜관→) 2개가 옛 「도서관」 6317(2017-07-18)을 가리켜. 같은 이름 후보가 2개야.</p></header>
+<div class="hsrow">
+<div class="hsid">핫스팟 7887</div>
+<div class="flow"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_328_6_0_1_view_250.jpg" alt=""><div class="sn"><span class="bd from">출발</span>GBS Studio</div><div class="sm">uid 6311 · S6 · 2017-07-18</div></div>
+<div class="arrow">→<div class="broken">갈 곳 없음</div></div>
+<div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_328_8_view_250.jpg" alt=""><div class="sn"><span class="bd old">지금 목적지(끊김)</span>도서관</div><div class="sm">uid 6317 · S8 · 2017-07-18</div></div></div>
+<div class="lk"><a href="https://look360.kr/vr/gmma/gmma_old/6311" target="_blank" rel="noopener">출발 장면 열어보기 ↗</a></div>
+</div>
+<div class="cands"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_328_37_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>도서관</div><div class="sm">uid 22396 · S37 · 2020-06-22</div><label class="pick"><input type="radio" name="qt849" value="p22396"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/gmma/gmma_old/22396" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_328_18_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>도서관</div><div class="sm">uid 8770 · S18 · 2018-10-05</div><label class="pick"><input type="radio" name="qt849" value="p8770"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/gmma/gmma_old/8770" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg plain"><div class="sn">그대로 두기</div><label class="pick"><input type="radio" name="qt849" value="keep"> 이 선택</label></div></div>
+<input class="memo" data-q="t849" placeholder="메모 (왜 그렇게 골랐는지 · 애매한 점)">
+</section><section class="q" data-q="t974">
+<header><h2><span class="st" id="st-t974">🟡 미선택</span> 와이즈오토 홀딩스 (주) [Wise Auto Holdings] <small>투어 974 · 와이즈오토 홀딩스 (주) [Wise Auto Holdings] · 공개</small></h2>
+<p class="pr">투어 974 와이즈오토 홀딩스 · 핫스팟 8979(유로코치 BIZ 7708→)가 옛 「유로코치 BIZ」 7705를 가리켜. 같은 이름 후보가 출발 장면 자기 자신(7708)뿐이라 바꿀 곳이 없어.</p></header>
+<div class="hsrow">
+<div class="hsid">핫스팟 8979</div>
+<div class="flow"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_408_24_view_250.jpg" alt=""><div class="sn"><span class="bd from">출발</span>유로코치 BIZ</div><div class="sm">uid 7708 · S24 · 2018-02-26</div></div>
+<div class="arrow">→<div class="broken">갈 곳 없음</div></div>
+<div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_408_23_view_250.jpg" alt=""><div class="sn"><span class="bd old">지금 목적지(끊김)</span>유로코치 BIZ</div><div class="sm">uid 7705 · S23 · 2018-02-26</div></div></div>
+<div class="lk"><a href="https://look360.kr/vr/wiseauto/wiseauto2018/7708" target="_blank" rel="noopener">출발 장면 열어보기 ↗</a></div>
+</div>
+<div class="cands"><div class="sg plain"><div class="sn">그대로 두기</div><label class="pick"><input type="radio" name="qt974" value="keep"> 이 선택</label></div><div class="sg plain"><div class="sn">화살표 숨기기</div><label class="pick"><input type="radio" name="qt974" value="hide"> 이 선택</label></div></div>
+<input class="memo" data-q="t974" placeholder="메모 (왜 그렇게 골랐는지 · 애매한 점)">
+</section><section class="q" data-q="t1147">
+<header><h2><span class="st" id="st-t1147">🟡 미선택</span> [경기관광공사]판교환경생태학습원 <small>투어 1147 · [경기관광공사]판교환경생태학습원 · 공개</small></h2>
+<p class="pr">투어 1147 판교환경생태학습원 · 핫스팟 43394(로비→)가 투어에 없는 「입구」 22619(2020-09-14)를 가리켜. 투어 안 후보는 더 옛날 촬영본 9428 입구(2018-11-16)야.</p></header>
+<div class="hsrow">
+<div class="hsid">핫스팟 43394</div>
+<div class="flow"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_544_2_view_250.jpg" alt=""><div class="sn"><span class="bd from">출발</span>로비</div><div class="sm">uid 9429 · S2 · 2018-11-16</div></div>
+<div class="arrow">→<div class="broken">갈 곳 없음</div></div>
+<div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_544_17_view_250.jpg" alt=""><div class="sn"><span class="bd old">지금 목적지(끊김)</span>입구</div><div class="sm">uid 22619 · S17 · 2020-09-14</div></div></div>
+<div class="lk"><a href="https://look360.kr/vr/ggtour_ppark_seongnam/ggtour_ppark_seongnam/9429" target="_blank" rel="noopener">출발 장면 열어보기 ↗</a></div>
+</div>
+<div class="cands"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_544_1_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>입구</div><div class="sm">uid 9428 · S1 · 2018-11-16</div><label class="pick"><input type="radio" name="qt1147" value="p9428"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/ggtour_ppark_seongnam/ggtour_ppark_seongnam/9428" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg plain"><div class="sn">그대로 두기</div><label class="pick"><input type="radio" name="qt1147" value="keep"> 이 선택</label></div></div>
+<input class="memo" data-q="t1147" placeholder="메모 (왜 그렇게 골랐는지 · 애매한 점)">
+</section><section class="q" data-q="t1761">
+<header><h2><span class="st" id="st-t1761">🟡 미선택</span> 푸레도기연구소 <small>투어 1761 · 푸레도기연구소 · 공개</small></h2>
+<p class="pr">투어 1761 푸레도기연구소 · 핫스팟 37377(외부작업실→)이 옛 「실내작업실」 6673(2017-09-07)을 가리켜. 2021-08-05 촬영본 후보가 4개야(같은 방의 다른 지점일 거야).</p></header>
+<div class="hsrow">
+<div class="hsid">핫스팟 37377</div>
+<div class="flow"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_275_9_view_250.jpg" alt=""><div class="sn"><span class="bd from">출발</span>외부작업실</div><div class="sm">uid 6668 · S9 · 2017-09-07</div></div>
+<div class="arrow">→<div class="broken">갈 곳 없음</div></div>
+<div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_275_17_view_250.jpg" alt=""><div class="sn"><span class="bd old">지금 목적지(끊김)</span>실내작업실</div><div class="sm">uid 6673 · S17 · 2017-09-07</div></div></div>
+<div class="lk"><a href="https://look360.kr/vr/puredogi/puredogi_2019/6668" target="_blank" rel="noopener">출발 장면 열어보기 ↗</a></div>
+</div>
+<div class="cands"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_275_41_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>실내작업실</div><div class="sm">uid 24938 · S41 · 2021-08-05</div><label class="pick"><input type="radio" name="qt1761" value="p24938"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/puredogi/puredogi_2019/24938" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_275_42_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>실내작업실</div><div class="sm">uid 24939 · S42 · 2021-08-05</div><label class="pick"><input type="radio" name="qt1761" value="p24939"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/puredogi/puredogi_2019/24939" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_275_43_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>실내작업실</div><div class="sm">uid 24940 · S43 · 2021-08-05</div><label class="pick"><input type="radio" name="qt1761" value="p24940"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/puredogi/puredogi_2019/24940" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_275_44_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>실내작업실</div><div class="sm">uid 24941 · S44 · 2021-08-05</div><label class="pick"><input type="radio" name="qt1761" value="p24941"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/puredogi/puredogi_2019/24941" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg plain"><div class="sn">그대로 두기</div><label class="pick"><input type="radio" name="qt1761" value="keep"> 이 선택</label></div></div>
+<input class="memo" data-q="t1761" placeholder="메모 (왜 그렇게 골랐는지 · 애매한 점)">
+</section><section class="q" data-q="t1911">
+<header><h2><span class="st" id="st-t1911">🟡 미선택</span> C,[한국YWCA 경제교육]아파트 1 <small>투어 1911 · 한국YWCA연합회 · 공개</small></h2>
+<p class="pr">투어 1911 [한국YWCA 경제교육]아파트 1 · 핫스팟 42299(거실→)가 투어에 없는 「야외전경」 22170을 가리켜. 후보 22198 야외전경은 촬영일이 같아(2020-04-01).</p></header>
+<div class="hsrow">
+<div class="hsid">핫스팟 42299</div>
+<div class="flow"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1213_19_view_250.jpg" alt=""><div class="sn"><span class="bd from">출발</span>거실</div><div class="sm">uid 22171 · S19 · 2020-04-01</div></div>
+<div class="arrow">→<div class="broken">갈 곳 없음</div></div>
+<div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1213_18_view_250.jpg" alt=""><div class="sn"><span class="bd old">지금 목적지(끊김)</span>야외전경</div><div class="sm">uid 22198 · S18 · 2020-04-01</div></div></div>
+<div class="lk"><a href="https://look360.kr/vr/koreaywca/apart1/22171" target="_blank" rel="noopener">출발 장면 열어보기 ↗</a></div>
+</div>
+<div class="cands"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1213_18_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>야외전경</div><div class="sm">uid 22198 · S18 · 2020-04-01</div><label class="pick"><input type="radio" name="qt1911" value="p22198"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/koreaywca/apart1/22198" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg plain"><div class="sn">그대로 두기</div><label class="pick"><input type="radio" name="qt1911" value="keep"> 이 선택</label></div></div>
+<input class="memo" data-q="t1911" placeholder="메모 (왜 그렇게 골랐는지 · 애매한 점)">
+</section><section class="q" data-q="t1931">
+<header><h2><span class="st" id="st-t1931">🟡 미선택</span> 창의경영고등학교 <small>투어 1931 · 창의경영고등학교 · 공개</small></h2>
+<p class="pr">투어 1931 창의경영고등학교 · 핫스팟 43092(지게차 실습실(2)→)가 옛 「운동장」 6324(2017-07-18)를 가리켜. 후보 30230 운동장은 촬영일이 비어 있어(0000-00-00).</p></header>
+<div class="hsrow">
+<div class="hsid">핫스팟 43092</div>
+<div class="flow"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_328_30_view_250.jpg" alt=""><div class="sn"><span class="bd from">출발</span>지게차 실습실(2)</div><div class="sm">uid 22389 · S30 · 2020-06-22</div></div>
+<div class="arrow">→<div class="broken">갈 곳 없음</div></div>
+<div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_328_46_view_250.jpg" alt=""><div class="sn"><span class="bd old">지금 목적지(끊김)</span>운동장</div><div class="sm">uid 30230 · S46 · 0000-00-00</div></div></div>
+<div class="lk"><a href="https://look360.kr/vr/gmma/gmma_copy/22389" target="_blank" rel="noopener">출발 장면 열어보기 ↗</a></div>
+</div>
+<div class="cands"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_328_46_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>운동장</div><div class="sm">uid 30230 · S46 · 0000-00-00</div><label class="pick"><input type="radio" name="qt1931" value="p30230"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/gmma/gmma_copy/30230" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg plain"><div class="sn">그대로 두기</div><label class="pick"><input type="radio" name="qt1931" value="keep"> 이 선택</label></div></div>
+<input class="memo" data-q="t1931" placeholder="메모 (왜 그렇게 골랐는지 · 애매한 점)">
+</section><section class="q" data-q="t2193">
+<header><h2><span class="st" id="st-t2193">🟡 미선택</span> 수원시기후변화체험교육관 에티즌탐험대 온라인 <small>투어 2193 · 수원시 기후변화체험교육관두드림 · 공개</small></h2>
+<p class="pr">투어 2193 수원시기후변화체험교육관 에티즌탐험대 온라인 · 핫스팟 48107(24189 M2-M3 OX퀴즈/초성게임→)이 투어에 없는 같은 이름 24188을 가리켜. 같은 이름 장면이 투어에 3개(24186·24187·24189=출발 자신) 있어.</p></header>
+<div class="hsrow">
+<div class="hsid">핫스팟 48107</div>
+<div class="flow"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1224_12_view_250.jpg" alt=""><div class="sn"><span class="bd from">출발</span>M2-M3 OX퀴즈/초성게임</div><div class="sm">uid 24189 · S12 · 2020-09-15</div></div>
+<div class="arrow">→<div class="broken">갈 곳 없음</div></div>
+<div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1224_11_view_250.jpg" alt=""><div class="sn"><span class="bd old">지금 목적지(끊김)</span>M2-M3 OX퀴즈/초성게임</div><div class="sm">uid 24188 · S11 · 2020-09-15</div></div></div>
+<div class="lk"><a href="https://look360.kr/vr/swdodream/swdodream_etizen/24189" target="_blank" rel="noopener">출발 장면 열어보기 ↗</a></div>
+</div>
+<div class="cands"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1224_7_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>M2-M3 OX퀴즈/초성게임</div><div class="sm">uid 24186 · S7 · 2020-09-15</div><label class="pick"><input type="radio" name="qt2193" value="p24186"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/swdodream/swdodream_etizen/24186" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1224_9_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>M2-M3 OX퀴즈/초성게임</div><div class="sm">uid 24187 · S9 · 2020-09-15</div><label class="pick"><input type="radio" name="qt2193" value="p24187"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/swdodream/swdodream_etizen/24187" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg plain"><div class="sn">그대로 두기</div><label class="pick"><input type="radio" name="qt2193" value="keep"> 이 선택</label></div></div>
+<input class="memo" data-q="t2193" placeholder="메모 (왜 그렇게 골랐는지 · 애매한 점)">
+</section><section class="q" data-q="t2343a">
+<header><h2><span class="st" id="st-t2343a">🟡 미선택</span> [경기 무장애 관광]초막골생태공원 <small>투어 2343 · [경기관광공사]초막골생태공원 · 공개</small></h2>
+<p class="pr">투어 2343 [경기 무장애 관광]초막골생태공원 · 핫스팟 55336(비지터센터→)이 투어에 없는 「조형물」 2601을 가리켜. 후보 2604 조형물은 촬영일이 같아(2016-09-06).</p></header>
+<div class="hsrow">
+<div class="hsid">핫스팟 55336</div>
+<div class="flow"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_120_2_view_250.jpg" alt=""><div class="sn"><span class="bd from">출발</span>비지터센터</div><div class="sm">uid 2597 · S2 · 2016-09-06</div></div>
+<div class="arrow">→<div class="broken">갈 곳 없음</div></div>
+<div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_120_3_view_250.jpg" alt=""><div class="sn"><span class="bd old">지금 목적지(끊김)</span>조형물</div><div class="sm">uid 2601 · S3 · 2016-09-06</div></div></div>
+<div class="lk"><a href="https://look360.kr/vr/ggtour_chomaggolpark/bfggtour_chomaggolpark_2021/2597" target="_blank" rel="noopener">출발 장면 열어보기 ↗</a></div>
+</div>
+<div class="cands"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_120_9_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>조형물</div><div class="sm">uid 2604 · S9 · 2016-09-06</div><label class="pick"><input type="radio" name="qt2343a" value="p2604"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/ggtour_chomaggolpark/bfggtour_chomaggolpark_2021/2604" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg plain"><div class="sn">그대로 두기</div><label class="pick"><input type="radio" name="qt2343a" value="keep"> 이 선택</label></div></div>
+<input class="memo" data-q="t2343a" placeholder="메모 (왜 그렇게 골랐는지 · 애매한 점)">
+</section><section class="q" data-q="t2343b">
+<header><h2><span class="st" id="st-t2343b">🟡 미선택</span> [경기 무장애 관광]초막골생태공원 <small>투어 2343 · [경기관광공사]초막골생태공원 · 공개</small></h2>
+<p class="pr">투어 2343 초막골생태공원 · 핫스팟 55361(인공폭포→)이 투어에 없는 「산책로」 2611을 가리켜. 같은 날(2016-09-06) 찍은 산책로 후보가 3개야.</p></header>
+<div class="hsrow">
+<div class="hsid">핫스팟 55361</div>
+<div class="flow"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_120_15_view_250.jpg" alt=""><div class="sn"><span class="bd from">출발</span>인공폭포</div><div class="sm">uid 2610 · S15 · 2016-09-06</div></div>
+<div class="arrow">→<div class="broken">갈 곳 없음</div></div>
+<div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_120_16_view_250.jpg" alt=""><div class="sn"><span class="bd old">지금 목적지(끊김)</span>산책로</div><div class="sm">uid 2611 · S16 · 2016-09-06</div></div></div>
+<div class="lk"><a href="https://look360.kr/vr/ggtour_chomaggolpark/bfggtour_chomaggolpark_2021/2610" target="_blank" rel="noopener">출발 장면 열어보기 ↗</a></div>
+</div>
+<div class="cands"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_120_21_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>산책로</div><div class="sm">uid 2616 · S21 · 2016-09-06</div><label class="pick"><input type="radio" name="qt2343b" value="p2616"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/ggtour_chomaggolpark/bfggtour_chomaggolpark_2021/2616" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_120_10_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>산책로</div><div class="sm">uid 2605 · S10 · 2016-09-06</div><label class="pick"><input type="radio" name="qt2343b" value="p2605"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/ggtour_chomaggolpark/bfggtour_chomaggolpark_2021/2605" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_0_120_5_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>산책로</div><div class="sm">uid 2598 · S5 · 2016-09-06</div><label class="pick"><input type="radio" name="qt2343b" value="p2598"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/ggtour_chomaggolpark/bfggtour_chomaggolpark_2021/2598" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg plain"><div class="sn">그대로 두기</div><label class="pick"><input type="radio" name="qt2343b" value="keep"> 이 선택</label></div></div>
+<input class="memo" data-q="t2343b" placeholder="메모 (왜 그렇게 골랐는지 · 애매한 점)">
+</section><section class="q" data-q="ksea_amazon">
+<header><h2><span class="st" id="st-ksea_amazon">🟡 미선택</span> 폼프리츠[한양대점] <small>투어 3 · 폼프리츠 한양대점 · 공개</small></h2>
+<p class="pr">K-Seafood VR Showroom 투어 3개(2530·2581·2582)가 똑같이 생겼어. 각 투어의 「Australia・Amazon → USA・Amazon」 화살표(62399·63334·63500)가 투어에 없는 29365를 가리켜. 고른 값을 3개 투어에 똑같이 적용할게.</p></header>
+
+<div class="cands"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1542_7_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>USA・Amazon</div><div class="sm">uid 29351 · S7 · 2022-08-12</div><label class="pick"><input type="radio" name="qksea_amazon" value="p29351"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/pommefrites/pommefrites/29351" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1542_6_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>USA・Amazon</div><div class="sm">uid 29350 · S6 · 2022-08-12</div><label class="pick"><input type="radio" name="qksea_amazon" value="p29350"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/pommefrites/pommefrites/29350" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg plain"><div class="sn">그대로 두기</div><label class="pick"><input type="radio" name="qksea_amazon" value="keep"> 이 선택</label></div></div>
+<input class="memo" data-q="ksea_amazon" placeholder="메모 (왜 그렇게 골랐는지 · 애매한 점)">
+</section><section class="q" data-q="ksea_hfresh">
+<header><h2><span class="st" id="st-ksea_hfresh">🟡 미선택</span> 폼프리츠[한양대점] <small>투어 3 · 폼프리츠 한양대점 · 공개</small></h2>
+<p class="pr">같은 K-Seafood 투어 3개의 「Australia・Amazon → USA・H Fresh」 화살표(62400·63335·63501)가 투어에 없는 29363을 가리켜. 고른 값을 3개 투어에 똑같이 적용할게.</p></header>
+
+<div class="cands"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1542_5_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>USA・H Fresh</div><div class="sm">uid 29349 · S5 · 2022-08-12</div><label class="pick"><input type="radio" name="qksea_hfresh" value="p29349"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/pommefrites/pommefrites/29349" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1542_4_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>USA・H Fresh</div><div class="sm">uid 29348 · S4 · 2022-08-12</div><label class="pick"><input type="radio" name="qksea_hfresh" value="p29348"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/pommefrites/pommefrites/29348" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg plain"><div class="sn">그대로 두기</div><label class="pick"><input type="radio" name="qksea_hfresh" value="keep"> 이 선택</label></div></div>
+<input class="memo" data-q="ksea_hfresh" placeholder="메모 (왜 그렇게 골랐는지 · 애매한 점)">
+</section><section class="q" data-q="t2683">
+<header><h2><span class="st" id="st-t2683">🟡 미선택</span> [경희대학교]우정원 (국제캠퍼스) <small>투어 2683 · [경희대학교]우정원 (국제캠퍼스) · 공개</small></h2>
+<p class="pr">투어 2683 [경희대학교]우정원(국제캠퍼스) · 핫스팟 66697(우정원입구→)이 옛 「[B1]라운지」 31674(2024-05-30)를 가리켜. 2025-09-09 재촬영본 후보가 2개야.</p></header>
+<div class="hsrow">
+<div class="hsid">핫스팟 66697</div>
+<div class="flow"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1653_3_view_250.jpg" alt=""><div class="sn"><span class="bd from">출발</span>우정원입구</div><div class="sm">uid 31668 · S3 · 2024-05-30</div></div>
+<div class="arrow">→<div class="broken">갈 곳 없음</div></div>
+<div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1653_9_view_250.jpg" alt=""><div class="sn"><span class="bd old">지금 목적지(끊김)</span>[B1]라운지</div><div class="sm">uid 31674 · S9 · 2024-05-30</div></div></div>
+<div class="lk"><a href="https://look360.kr/vr/khu_wjwdorm/khu_wjwdorm/31668" target="_blank" rel="noopener">출발 장면 열어보기 ↗</a></div>
+</div>
+<div class="cands"><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1653_12_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>[B1]라운지</div><div class="sm">uid 32709 · S12 · 2025-09-09</div><label class="pick"><input type="radio" name="qt2683" value="p32709"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/khu_wjwdorm/khu_wjwdorm/32709" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg"><img loading="lazy" src="assets/2026-11-27-dangling-arrows/th/pano_1_1653_13_view_250.jpg" alt=""><div class="sn"><span class="bd cand">후보</span>[B1]라운지</div><div class="sm">uid 32710 · S13 · 2025-09-09</div><label class="pick"><input type="radio" name="qt2683" value="p32710"> 이걸로 교체</label><div class="lk"><a href="https://look360.kr/vr/khu_wjwdorm/khu_wjwdorm/32710" target="_blank" rel="noopener">열어보기 ↗</a></div></div><div class="sg plain"><div class="sn">그대로 두기</div><label class="pick"><input type="radio" name="qt2683" value="keep"> 이 선택</label></div></div>
+<input class="memo" data-q="t2683" placeholder="메모 (왜 그렇게 골랐는지 · 애매한 점)">
+</section>
+</div><script>
+const K='l3danglingArrow10060';
+const ST=(()=>{try{return JSON.parse(localStorage.getItem(K)||'{}');}catch(e){return {};}})();
+const save=()=>localStorage.setItem(K,JSON.stringify(ST));
+const QS=[...document.querySelectorAll('.q')].map(s=>s.dataset.q);
+function paint(){let n=0;
+ QS.forEach(q=>{const v=(ST[q]||{}).v, el=document.getElementById('st-'+q), sec=document.querySelector('.q[data-q="'+q+'"]');
+  if(v){n++;el.textContent='✅ '+v;el.className='st ok';sec.classList.add('done');}
+  else{el.textContent='🟡 미선택';el.className='st';sec.classList.remove('done');}});
+ document.getElementById('cnt').textContent=n+' / '+QS.length;
+ document.getElementById('pbar').style.width=(n/QS.length*100).toFixed(1)+'%';}
+document.querySelectorAll('input[type=radio]').forEach(r=>{
+ const q=r.name.slice(1);
+ if((ST[q]||{}).v===r.value) r.checked=true;
+ r.addEventListener('change',()=>{ST[q]={...(ST[q]||{}),v:r.value};save();paint();});});
+document.querySelectorAll('.memo').forEach(m=>{
+ const q=m.dataset.q; if((ST[q]||{}).m) m.value=ST[q].m;
+ m.addEventListener('input',()=>{ST[q]={...(ST[q]||{}),m:m.value};save();});});
+let F='all';
+document.querySelectorAll('.tools button[data-f]').forEach(b=>b.addEventListener('click',()=>{
+ F=b.dataset.f;
+ document.querySelectorAll('.tools button[data-f]').forEach(x=>x.className=x.dataset.f==='all'?'primary':'');
+ b.className='primary';
+ document.querySelectorAll('.q').forEach(s=>{const v=(ST[s.dataset.q]||{}).v;
+  s.style.display=(F==='all'||!v)?'':'none';});}));
+document.getElementById('exp').addEventListener('click',()=>{
+ const o=document.getElementById('out');
+ const rows=QS.filter(q=>(ST[q]||{}).v).map(q=>({question_id:q,choice:ST[q].v,memo:ST[q].m||''}));
+ o.style.display='block';
+ o.value=JSON.stringify({generated:new Date().toISOString(),issue:'IND-10060',card:'9dede98f-aa41-4eda-aaff-ee9ffba8ce7e',total:QS.length,answered:rows.length,answers:rows},null,1);
+ o.scrollIntoView({block:'center'});o.select();});
+document.getElementById('clr').addEventListener('click',()=>{if(confirm('선택을 모두 지울까요?')){localStorage.removeItem(K);location.reload();}});
+document.addEventListener('click',ev=>{if(ev.target.tagName==='IMG')ev.target.classList.toggle('big');});
+paint();
+</script></body></html>
