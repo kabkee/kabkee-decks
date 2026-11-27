@@ -34,6 +34,10 @@
   to = "/reports/2026-11-18-place-guide-scores.html"
   status = 200
 [[redirects]]
+  from = "/reports/place-scores/v4-opus"
+  to = "/reports/2026-11-27-content-intro-v4-opus.html"
+  status = 200
+[[redirects]]
   from = "/reports/place-scores/v4"
   to = "/reports/2026-11-27-content-intro-v4.html"
   status = 200
