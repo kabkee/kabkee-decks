@@ -1357,7 +1357,10 @@
    · 종류: 수정 요청 / 의사결정으로 앞으로 / 다음 주로 미루기 / 질문 / 기타 — Claude 가 읽고 덱을 고칠 때 분류 기준으로 쓴다.
    · 저장: /api/comments (Netlify 함수 · netlify/functions/comments.mjs). 로컬(:8088)에서 열면 배포된 API 로 보내고,
      API 가 이 덱을 받지 않으면 이 브라우저(localStorage)에만 저장한 뒤 「복사」로 Claude 에게 넘긴다.
-   · 덱 id 는 <meta name="deck-comments" content="..."> (빌드가 주입). 없으면 동작하지 않는다.                       */
+   · 덱 id 는 <meta name="deck-comments" content="..."> (빌드가 주입). 없으면 동작하지 않는다.
+   · 수정·삭제(2026-11-29 오너 요청): 코멘트마다 「수정」(종류·내용) · 「삭제」(한 번 더 확인). 공유 저장소 코멘트는 등록 때 받은
+     editKey 를 이 브라우저(localStorage 'deck-comments:keys')에 보관해 그 브라우저에서만 고친다. editKey 가 없는 예전 코멘트는
+     누구나 고칠 수 있다. 이 브라우저에만 저장된 코멘트는 localStorage 를 직접 고친다.                                  */
 (() => {
   if (window.__dc) return; window.__dc = 1;
   const DECK = document.querySelector('meta[name="deck-comments"]')?.content;
@@ -1406,12 +1409,17 @@
   .dc-c .dc-where{font:600 12px/1.4 ui-monospace,Menlo,monospace;color:#b45309;cursor:pointer}
   .dc-c p{margin:4px 0 0;white-space:pre-wrap}
   .dc-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;margin-right:6px;background:#e5e7eb;color:#111827}
+  .dc-acts{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+  .dc-acts button{border:1px solid #d1d5db;background:#fff;border-radius:6px;padding:4px 9px;font:600 12px/1 inherit;font-family:inherit;cursor:pointer;color:#374151}
+  .dc-acts button.dc-danger{border-color:#dc2626;color:#dc2626}
+  .dc-c textarea{min-height:90px}
+  .dc-c .dc-kinds{margin:6px 0}
   .dc-tag.decision{background:#fee2e2;color:#991b1b}.dc-tag.fix{background:#dbeafe;color:#1e40af}.dc-tag.later{background:#f3f4f6;color:#4b5563}.dc-tag.question{background:#fef3c7;color:#92400e}
   `;
   document.head.appendChild(st);
 
   // ── 상태 ──
-  let on = false, comments = [], remoteOk = false, current = null, kind = 'fix';
+  let on = false, comments = [], remoteOk = false, current = null, kind = 'fix', view = null;
   const $ = (t, a = {}, ...kids) => { const e = document.createElement(t); Object.assign(e, a); kids.forEach(k => e.append(k)); return e; };
   const pad = (n) => String(n).padStart(2, '0');
   const sections = () => [...document.querySelectorAll('svg[data-marpit-svg] > foreignObject > section, section[data-marpit-pagination]')]
@@ -1439,6 +1447,28 @@
   // ── 저장소 ──
   const loadLocal = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch { return []; } };
   const saveLocal = (list) => localStorage.setItem(LS, JSON.stringify(list));
+  const KEYS = 'deck-comments:keys';
+  const loadKeys = () => { try { return JSON.parse(localStorage.getItem(KEYS) || '{}'); } catch { return {}; } };
+  const keyOf = (c) => loadKeys()[DECK + '/' + c.id] || '';
+  const setKey = (c, k) => { const m = loadKeys(); if (k) m[DECK + '/' + c.id] = k; else delete m[DECK + '/' + c.id]; localStorage.setItem(KEYS, JSON.stringify(m)); };
+  // 고칠 수 있는 코멘트: 이 브라우저 저장분 · editKey 를 가진 공유 코멘트 · editKey 없는 예전 공유 코멘트
+  const editable = (c) => c.local || !c.locked || !!keyOf(c);
+  async function update(c, patch) {
+    if (c.local) {
+      saveLocal(loadLocal().map(x => x.id === c.id ? { ...x, ...patch, editedAt: new Date().toISOString() } : x));
+      return { ...c, ...patch, editedAt: new Date().toISOString() };
+    }
+    const r = await fetch(API, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ deck: DECK, id: c.id, editKey: keyOf(c), ...patch }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || ('수정 실패 ' + r.status));
+    return { ...(await r.json()), local: false };
+  }
+  async function remove(c) {
+    if (c.local) { saveLocal(loadLocal().filter(x => x.id !== c.id)); return; }
+    const q = new URLSearchParams({ deck: DECK, id: c.id, editKey: keyOf(c) });
+    const r = await fetch(API + '?' + q, { method: 'DELETE' });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || ('삭제 실패 ' + r.status));
+    setKey(c, '');
+  }
   async function load() {
     let remote = [];
     try {
@@ -1452,7 +1482,7 @@
     if (remoteOk) {
       try {
         const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) });
-        if (r.ok) return { ...(await r.json()), local: false };
+        if (r.ok) { const { editKey, ...saved } = await r.json(); setKey(saved, editKey); return { ...saved, local: false }; }
       } catch { /* 아래 로컬 저장으로 */ }
     }
     const lc = { ...c, id: 'L' + Math.random().toString(36).slice(2, 9), createdAt: new Date().toISOString(), local: true };
@@ -1496,8 +1526,52 @@
     const where = $('div', { className: 'dc-where' }, `${c.anchor} · ${short(c.label, 60)}`);
     where.onclick = () => { const m = /^s(\d+)/.exec(c.anchor); if (m) goSlide(Number(m[1])); };
     const tag = $('span', { className: 'dc-tag ' + (c.kind || '') }, KLABEL[c.kind] || '코멘트');
-    const meta = $('div', { className: 'dc-meta' }, `${c.author || '익명'} · ${(c.createdAt || '').slice(5, 16).replace('T', ' ')}${c.local ? ' · 이 브라우저에만 저장' : ''}`);
-    return $('div', { className: 'dc-c' }, where, meta, $('p', {}, tag, c.text));
+    const meta = $('div', { className: 'dc-meta' }, `${c.author || '익명'} · ${(c.createdAt || '').slice(5, 16).replace('T', ' ')}${c.editedAt ? ' · 수정됨' : ''}${c.local ? ' · 이 브라우저에만 저장' : ''}`);
+    const box = $('div', { className: 'dc-c' }, where, meta, $('p', {}, tag, c.text));
+    if (!editable(c)) return box;
+    const msg = $('span', { className: 'dc-status' });
+    const bEdit = $('button', { type: 'button' }, '수정');
+    const bDel = $('button', { type: 'button' }, '삭제');
+    const acts = $('div', { className: 'dc-acts' }, msg, bEdit, bDel);
+    box.append(acts);
+    const refresh = () => { paint(); if (view) view(); };
+    bDel.onclick = () => {
+      // 확인: 한 번 더 눌러야 지운다(브라우저 확인 창 대신 — 단축키 가로채기와 충돌하지 않게)
+      acts.replaceChildren(msg, $('span', { className: 'dc-status' }, '이 코멘트를 삭제할까요?'));
+      const yes = $('button', { type: 'button', className: 'dc-danger' }, '삭제');
+      const no = $('button', { type: 'button' }, '취소');
+      no.onclick = refresh;
+      yes.onclick = async () => {
+        yes.disabled = true;
+        try { await remove(c); comments = comments.filter(x => !(x.id === c.id && !!x.local === !!c.local)); refresh(); }
+        catch (err) { yes.disabled = false; msg.textContent = err.message; }
+      };
+      acts.append(yes, no);
+    };
+    bEdit.onclick = () => {
+      let k = c.kind || 'etc';
+      const kinds = $('div', { className: 'dc-kinds' });
+      KINDS.forEach(([kk, l]) => {
+        const b = $('button', { type: 'button', className: kk === k ? 'sel' : '' }, l);
+        b.onclick = () => { k = kk; kinds.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); };
+        kinds.append(b);
+      });
+      const ta = $('textarea', { maxLength: 4000, value: c.text });
+      const save = $('button', { type: 'button', className: 'dc-btn pri' }, '저장');
+      const cancel = $('button', { type: 'button', className: 'dc-btn' }, '취소');
+      cancel.onclick = refresh;
+      save.onclick = async () => {
+        const text = ta.value.trim(); if (!text) { msg.textContent = '내용을 적어 주세요.'; return; }
+        save.disabled = true; msg.textContent = '저장 중…';
+        try {
+          const u = await update(c, { text, kind: k });
+          comments = comments.map(x => (x.id === c.id && !!x.local === !!c.local) ? { ...x, ...u } : x); refresh();
+        } catch (err) { save.disabled = false; msg.textContent = err.message; }
+      };
+      box.replaceChildren(where, meta, kinds, ta, $('div', { className: 'dc-acts' }, msg, cancel, save));
+      setTimeout(() => ta.focus(), 30);
+    };
+    return box;
   };
 
   function openFor(el) {
@@ -1505,6 +1579,7 @@
     const isTitle = el === sec.querySelector('h1,h2');
     const label = el === sec ? `${n}쪽 슬라이드 전체 — ${slideTitle(sec)}` : isTitle ? `${n}쪽 · 제목 — ${slideTitle(sec)}` : `${n}쪽 · ${slideTitle(sec)} › ${short(textOf(el), 60)}`;
     current = { anchor, label, detail: short(textOf(el), 800), n };
+    view = () => openFor(el);
     dr.replaceChildren();
     const close = $('button', { className: 'dc-btn', type: 'button' }, '닫기'); close.onclick = hide;
     const whole = $('button', { className: 'dc-btn', type: 'button' }, '이 슬라이드 전체에 달기'); whole.onclick = () => openFor(sec);
@@ -1543,6 +1618,7 @@
   }
 
   function showAll() {
+    view = showAll;
     dr.replaceChildren();
     const close = $('button', { className: 'dc-btn', type: 'button' }, '닫기'); close.onclick = hide;
     const copy = $('button', { className: 'dc-btn', type: 'button' }, 'Claude 용으로 복사');
@@ -1572,7 +1648,7 @@
     dr.append(list.length ? $('div', { className: 'dc-list' }, ...list.map(card)) : $('div', { className: 'dc-status' }, '아직 코멘트가 없어요.'));
     dr.hidden = false;
   }
-  function hide() { dr.hidden = true; current = null; }
+  function hide() { dr.hidden = true; current = null; view = null; }
 
   function setOn(v) {
     on = v; document.body.classList.toggle('dc-on', on); bOn.classList.toggle('on', on);
