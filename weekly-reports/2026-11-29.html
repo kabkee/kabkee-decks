@@ -20,7 +20,7 @@
 <ul>
 <li>레거시 파노라마 WebP 전환 — 장소 1~1774 전체</li>
 <li>번역 오역 전수 검수 · 통합검색 해시태그 · 다중 장소 표시</li>
-<li>레거시 투어 XML 손편집 보호 · 화살표 정리</li>
+<li>레거시 투어 XML 손편집 보호 · 끊긴 이동핫스팟 정리</li>
 </ul>
 </div>
 <div class="col">
@@ -134,7 +134,7 @@
 </tbody>
 </table>
 <blockquote>
-<p><img class="emoji" draggable="false" alt="🔒" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f512.svg" data-marp-twemoji=""/> 서비스 DB(레거시·l3)에는 <strong>아직 반영하지 않았습니다</strong> — 검수 후 업로드합니다.</p>
+<p><img class="emoji" draggable="false" alt="🔒" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f512.svg" data-marp-twemoji=""/> 서비스 DB(레거시·l3)에는 <strong>아직 반영하지 않았습니다</strong> — 검수 후 업로드합니다. <strong>번역</strong>도 돌려야 합니다 — Sonnet 이면 될 것으로 보지만, <strong>한국어 기준을 먼저 확정한 뒤 일괄 실행</strong>할 계획입니다. 새로 생성하는 것보다는 적게 들겠지만 사용량이 많이 나올 것으로 예상합니다.</p>
 </blockquote>
 <div class="links"><span class="lbl">확인</span>
 <a class="lnk" href="https://kabkee-decks.netlify.app/reports/place-scores/v4-report" target="_blank">v4 전체 보고서</a>
@@ -174,7 +174,7 @@
 </tr>
 <tr>
 <td>Max 구독</td>
-<td>지난 주기 남은 몫 <strong>100%</strong> 소진(11-27 15:23) → 16:00 초기화 뒤 하루 만에 약 <strong>45%</strong></td>
+<td><span class="hl-red">Max 200 기준 1주일 사용량의 <strong>70~80%</strong></span>(오너 집계) · 11-27 15:23 한도 도달 → 16:00 초기화 뒤 하루 만에 약 45%</td>
 </tr>
 </tbody>
 </table>
@@ -213,7 +213,7 @@
 <tr>
 <td>①</td>
 <td>보통 <strong>3,689</strong> · 참고 <strong>1,122</strong>건을 고칠지 · 어떻게</td>
-<td>예: 검수 페이지에서 «승인» 받은 것만 반영 · 푸레도기연구소 «평신도 지도자 → the layman»은 «보통»이라 그대로</td>
+<td><span class="hl-green">제안(오너)</span>: <strong>보통까지는 모두 자동 반영</strong> · <strong>참고는 한 건씩 검토</strong> · 어떻게 적용할지 피드백을 남기는 페이지 제작</td>
 </tr>
 <tr>
 <td>②</td>
@@ -277,7 +277,9 @@
 <p><strong>물을 것:</strong> ① A1 유지 / A2·A3 / «A1 + A3 의 느린 움직임» 조합 ② 하단 «Loading...» 문구를 남길지. 시안의 VR 화면은 실제 krpano 가 아니라 미리보기 사진으로 흉내 낸 것이라, 판단은 페이지의 «동시 재생»으로 합니다.</p>
 </blockquote>
 <div class="links"><span class="lbl">확인</span>
-<a class="lnk" href="https://kabkee-decks.netlify.app/reports/2026-11-25-vrviewer-loading-options" target="_blank">시안 비교 페이지 (현행·A1·A2·A3 동시 재생)</a></div>
+<a class="lnk" href="https://kabkee-decks.netlify.app/reports/2026-11-25-vrviewer-loading-options" target="_blank">시안 비교 페이지 (현행·A1·A2·A3 동시 재생)</a>
+<a class="lnk" href="http://100.64.25.50:5174/vr/ntbcbojq?lp=1" target="_blank">실제 구현 · 설정 바꿔 보기 (dev · ?lp=1 조절 패널)</a>
+<a class="lnk" href="http://192.168.60.6:5174/vr/ntbcbojq?lp=1" target="_blank">사내망 주소</a></div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-paginate="true" data-theme="clean" lang="en-US" data-marpit-pagination="10" style="--paginate:true;--theme:clean;" data-marpit-pagination-total="40">
 <h2 id="%F0%9F%93%B8-d3--%EB%8B%A8%EA%B3%84%EB%B3%84-%EC%B5%9C%EC%86%8C-%EB%85%B8%EC%B6%9C--%EB%B6%80%EB%93%9C%EB%9F%AC%EC%9A%B4-%EC%A0%84%ED%99%98--%EC%8D%B8%EB%84%A4%EC%9D%BC-%E2%86%92-%EC%A0%84%ED%99%98-%E2%86%92-%EC%99%84%EB%A3%8C-span-classbadge-date1127--1440%C3%97900--%EB%B9%A0%EB%A5%B8-%EB%A1%9C%EB%94%A9span"><img class="emoji" draggable="false" alt="📸" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f4f8.svg" data-marp-twemoji=""/> D3 · 단계별 최소 노출 + 부드러운 전환 — 썸네일 → 전환 → 완료 <span class="badge-date">11/27 · 1440×900 · 빠른 로딩</span></h2>
@@ -364,38 +366,6 @@
 <a class="lnk legacy" href="https://look360.kr/vr/yongsanyouthtown_or_kr/yongsanyouthtown" target="_blank">https://look360.kr/vr/yongsanyouthtown_or_kr/yongsanyouthtown → 실내지도</a></div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-paginate="true" data-theme="clean" lang="en-US" data-marpit-pagination="13" style="--paginate:true;--theme:clean;" data-marpit-pagination-total="40">
-<h2 id="%F0%9F%A4%9D-c1--%EC%9E%91%EC%97%85%EC%9E%90%EA%B0%80-%ED%95%A0-%EC%9D%BC--%ED%9A%8C%EC%9D%98%EC%97%90%EC%84%9C-%EC%A0%95%ED%95%A0-%EA%B2%83-span-classbadge-date1112-%EC%9E%91%EC%97%85-%EC%9A%94%EC%B2%ADspan"><img class="emoji" draggable="false" alt="🤝" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f91d.svg" data-marp-twemoji=""/> C1 · 작업자가 할 일 · 회의에서 정할 것 <span class="badge-date">11/12 작업 요청</span></h2>
-<table>
-<thead>
-<tr>
-<th>항목</th>
-<th>내용</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>작업</td>
-<td>관리자 투어 편집 → 실내지도에서 층별 지도 → 평면도를 보며 장면마다 위치·방향(heading) 찍기 → 저장 후 투어 XML 생성</td>
-</tr>
-<tr>
-<td>좌표</td>
-<td>평면도를 보고 사람이 판단 — AI 가 임의로 넣지 않습니다</td>
-</tr>
-<tr>
-<td>반영</td>
-<td>투어 XML 은 CloudFront 무효화 없이 약 2분 안에 반영(11-12 <code>/files/*.xml</code> 캐시 60초)</td>
-</tr>
-<tr>
-<td>원인</td>
-<td>11월 지도 유실 사고(<code>12594a015</code> 로 수정)와 무관 — 운영 DB 지도 267~272 스팟 0 · 2022 백업 XML 도 0</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>정할 것:</strong> ① 담당 작업자 · 기한 ② 지도가 없는 장면([R] 꿈나무공원·휴게실 · [별관] 4차산업체험학습센터 · 주차장 등)용 옥상·별관 지도를 새로 만들지 ③ 숨김 복사본 2517(<code>yongsanyouthtown_2022</code>, 지도 624~629)도 채울지 — 공개 1952 먼저</p>
-</blockquote>
-</section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-paginate="true" data-theme="clean" lang="en-US" data-marpit-pagination="14" style="--paginate:true;--theme:clean;" data-marpit-pagination-total="40">
 <h2 id="%F0%9F%83%8F-%EB%8B%B5%EC%9D%84-%EA%B8%B0%EB%8B%A4%EB%A6%AC%EB%8A%94-%ED%99%95%EC%9D%B8-%EC%B9%B4%EB%93%9C-span-classbadge-date1129-%EC%A1%B0%ED%9A%8Cspan"><img class="emoji" draggable="false" alt="🃏" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f0cf.svg" data-marp-twemoji=""/> 답을 기다리는 확인 카드 <span class="badge-date">11/29 조회</span></h2>
 <table>
 <thead>
@@ -428,7 +398,7 @@
 <li>11/22 덱의 IND-9461 카드는 처리됐습니다</li>
 </ul>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-paginate="true" data-theme="clean" lang="en-US" data-marpit-pagination="15" style="--paginate:true;--theme:clean;" data-marpit-pagination-total="40">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-paginate="true" data-theme="clean" lang="en-US" data-marpit-pagination="14" style="--paginate:true;--theme:clean;" data-marpit-pagination-total="40">
 <h2 id="%E2%8F%B3-%EC%A7%80%EB%82%9C-%ED%9A%8C%EC%9D%98-%EC%9D%B4%ED%9B%84-%EC%95%84%EC%A7%81-%EC%97%B4%EB%A0%A4-%EC%9E%88%EB%8A%94-%EA%B2%83-span-classbadge-date1129-%EA%B8%B0%EC%A4%80span"><img class="emoji" draggable="false" alt="⏳" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/23f3.svg" data-marp-twemoji=""/> 지난 회의 이후 아직 열려 있는 것 <span class="badge-date">11/29 기준</span></h2>
 <table>
 <thead>
@@ -469,12 +439,12 @@
 <a class="lnk" href="https://kabkee-decks.netlify.app/reports/2026-11-13-dollhouse-guide.html" target="_blank">돌하우스 시범 결과</a>
 <a class="lnk" href="http://192.168.60.6:8792/" target="_blank">사진 고르기 (사내망)</a></div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-paginate="true" data-class="sec" data-theme="clean" lang="en-US" class="sec" data-marpit-pagination="16" style="--paginate:true;--class:sec;--theme:clean;" data-marpit-pagination-total="40">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-paginate="true" data-class="sec" data-theme="clean" lang="en-US" class="sec" data-marpit-pagination="15" style="--paginate:true;--class:sec;--theme:clean;" data-marpit-pagination-total="40">
 <p><span class="sec-num">Section 02</span></p>
 <h2 id="%E2%91%A1-%EA%B0%9C%EB%B0%9C%EC%82%AC%ED%95%AD-%EA%B3%B5%EC%9C%A0-1">② 개발사항 공유</h2>
 <p>레거시 WebP · 번역 · 화면 결과 → 레거시 투어 정비 → 확인 대기 목록</p>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-paginate="true" data-theme="clean" lang="en-US" data-marpit-pagination="17" style="--paginate:true;--theme:clean;" data-marpit-pagination-total="40">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-paginate="true" data-theme="clean" lang="en-US" data-marpit-pagination="16" style="--paginate:true;--theme:clean;" data-marpit-pagination-total="40">
 <h2 id="%F0%9F%97%9C%EF%B8%8F-%EB%A0%88%EA%B1%B0%EC%8B%9C-%ED%8C%8C%EB%85%B8%EB%9D%BC%EB%A7%88-webp-%EC%A0%84%ED%99%98--%EC%9E%A5%EC%86%8C-11774-%EC%A0%84%EC%B2%B4-%EB%A7%88%EB%AC%B4%EB%A6%AC-span-classbadge-date11241128span-span-classbadge-newnewspan"><img class="emoji" draggable="false" alt="🗜️" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f5dc.svg" data-marp-twemoji=""/> 레거시 파노라마 WebP 전환 — 장소 1~1774 전체 마무리 <span class="badge-date">11/24~11/28</span> <span class="badge-new">NEW</span></h2>
 <table>
 <thead>
@@ -540,7 +510,7 @@
 <a class="lnk" href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10053" target="_blank">IND-10053</a>
 <a class="lnk" href="https://kabkee-decks.netlify.app/reports/2026-11-23-webp-q-compare.html" target="_blank">q60·q70·q75 화질 비교 (11/23)</a></div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="18" data-paginate="true" data-theme="clean" lang="en-US" data-marpit-pagination="18" style="--paginate:true;--theme:clean;" data-marpit-pagination-total="40">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-paginate="true" data-theme="clean" lang="en-US" data-marpit-pagination="17" style="--paginate:true;--theme:clean;" data-marpit-pagination-total="40">
 <h2 id="%F0%9F%97%9C%EF%B8%8F-webp-%EC%A0%84%ED%99%98-%EA%B2%B0%EA%B3%BC--%ED%83%80%EC%9D%BC-%E2%88%9228--jpg-%EB%8A%94-%EA%B7%B8%EB%8C%80%EB%A1%9C-%EB%91%A1%EB%8B%88%EB%8B%A4-span-classbadge-date11271128span"><img class="emoji" draggable="false" alt="🗜️" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f5dc.svg" data-marp-twemoji=""/> WebP 전환 결과 — 타일 −28% · JPG 는 그대로 둡니다 <span class="badge-date">11/27~11/28</span></h2>
 <div class="stats">
 <div class="card"><div class="num">1,774</div><div class="lab">장소 전체</div></div>
@@ -552,11 +522,62 @@
 <li>장소 101~1774: 장면 30,173 전환 · 업로드 실패 0 · JPG 삭제 0 · 보류 161장면은 <a href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10077">IND-10077</a> 에서 마무리(1719/23 0바이트 타일 복원 포함)</li>
 <li>품질 q60 일괄(11/23 비교 후 결정) · 원래는 100곳 확인 뒤 확대였으나 <strong>11-26 오너 결정으로 전량 전환</strong></li>
 <li>JPG 삭제 시점은 정하지 않았습니다 — 쓰기 계정은 <code>.jpg</code> 업로드·삭제가 막힌 IAM 정책</li>
-<li><img class="emoji" draggable="false" alt="🔴" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f534.svg" data-marp-twemoji=""/> <strong>«기존 결함 2,205키»는 이번 전환이 만든 구멍이 아닙니다</strong> — 변환 전부터 <code>.jpg</code> 로도 404 였던 키(모바일·태블릿 큐브 경로에 접두어가 빠진 공유 장면 등 · 2018 XML 부터 · 81장면)라 손대지 않고 목록만 남겼습니다 → ① D4</li>
+<li><img class="emoji" draggable="false" alt="🔴" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f534.svg" data-marp-twemoji=""/> <strong>«기존 결함 2,205키»는 이번 전환이 만든 구멍이 아닙니다</strong> — 변환 전부터 <code>.jpg</code> 로도 없던 파일이라 손대지 않고 목록만 남겼습니다. 어떤 콘텐츠인지는 다음 장 → ① D4</li>
 </ul>
 <div class="links"><span class="lbl">확인</span>
 <a class="lnk" href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10077" target="_blank">IND-10077 (전 구간 점검 · DB 정리)</a>
 <a class="lnk" href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10054" target="_blank">IND-10054 집행 요약</a></div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="18" data-paginate="true" data-theme="clean" lang="en-US" data-marpit-pagination="18" style="--paginate:true;--theme:clean;" data-marpit-pagination-total="40">
+<h2 id="%F0%9F%97%9C%EF%B8%8F-d4--%EA%B8%B0%EC%A1%B4-%EA%B2%B0%ED%95%A8-2205%ED%82%A4--%EC%96%B4%EB%96%A4-%EC%BD%98%ED%85%90%EC%B8%A0%EC%9D%98-%EC%96%B4%EB%96%A4-%ED%8C%8C%EC%9D%BC%EC%9D%B8%EA%B0%80-span-classbadge-dateind-10077-%EC%A0%84%EC%88%98-%EC%A0%90%EA%B2%80--1128span"><img class="emoji" draggable="false" alt="🗜️" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f5dc.svg" data-marp-twemoji=""/> D4 · 기존 결함 2,205키 — 어떤 콘텐츠의 어떤 파일인가 <span class="badge-date">IND-10077 전수 점검 · 11/28</span></h2>
+<p>24개 투어 · 81장면 — 대부분 **모바일·태블릿용 큐브 면(<code>512_*</code>·<code>1024_*</code>, 장면당 12장)**이 없고, 4개 투어는 고해상 타일(<code>mres_*</code>)도 없습니다.</p>
+<table>
+<thead>
+<tr>
+<th>묶음</th>
+<th>투어 (장소 번호)</th>
+<th>장면</th>
+<th>없는 파일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>고해상 타일까지 없음</td>
+<td>월미문화의거리(1240 · 공개) · Kay Park 작가 전시회(100 · 공개) · cylinder 테스트(100 · 숨김) · 콘진원 상해 시연(274 · 숨김)</td>
+<td>4</td>
+<td>타일 1,253 · 큐브 36 · 미리보기 3</td>
+</tr>
+<tr>
+<td>박람회·행사</td>
+<td>2017 경기관광박람회 · 2017 월드아이티쇼(34) · 문화역서울284(1232)</td>
+<td>15</td>
+<td>큐브 180</td>
+</tr>
+<tr>
+<td>경기관광공사 코스</td>
+<td>포천·유명산·쁘띠프랑스·가평·연천·자연과별·프로방스 (7개)</td>
+<td>20</td>
+<td>큐브 240</td>
+</tr>
+<tr>
+<td>경기남부·누림·서울관광재단</td>
+<td>경기남부 VR 코스 3편 · 누림 수원행궁편 · 시청광장 VR스토리</td>
+<td>27</td>
+<td>큐브 324</td>
+</tr>
+<tr>
+<td>기타</td>
+<td>유치원 샘플(1130) · 단국대 N Project 등 3개(1366 · 숨김) · 용산 옛 사진 공모전(1316)</td>
+<td>15</td>
+<td>큐브 168 + 미리보기 1</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>원인: 공유 장면 경로에 장소 번호 누락(2018 백업부터) · 폴더 구조와 XML 불일치 · customxml 상대경로 오류. <code>512_</code>·<code>1024_</code> 는 모바일·태블릿용입니다.</p>
+</blockquote>
+<div class="links"><span class="lbl">확인</span>
+<a class="lnk" href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10077" target="_blank">IND-10077 (목록 holes-prior.tsv)</a></div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-paginate="true" data-theme="clean" lang="en-US" data-marpit-pagination="19" style="--paginate:true;--theme:clean;" data-marpit-pagination-total="40">
 <h2 id="%F0%9F%8C%90-%EB%B2%88%EC%97%AD-%EC%98%A4%EC%97%AD-%EC%A0%84%EC%88%98-%EA%B2%80%EC%88%98--10-%ED%91%9C%EB%B3%B8%EC%97%90%EC%84%9C-100-%EC%A0%84%EC%88%98%EB%A1%9C--%EC%8B%AC%EA%B0%81%EC%9D%80-%EC%A7%81%EC%A0%91-%EC%88%98%EC%A0%95-span-classbadge-date11251127span"><img class="emoji" draggable="false" alt="🌐" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f310.svg" data-marp-twemoji=""/> 번역 오역 전수 검수 — 10% 표본에서 100% 전수로 · 심각은 직접 수정 <span class="badge-date">11/25~11/27</span></h2>
@@ -778,7 +799,7 @@
 <a class="lnk" href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10026" target="_blank">IND-10026</a></div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="30" data-paginate="true" data-theme="clean" lang="en-US" data-marpit-pagination="30" style="--paginate:true;--theme:clean;" data-marpit-pagination-total="40">
-<h2 id="%F0%9F%A7%B1-%EB%A0%88%EA%B1%B0%EC%8B%9C-%ED%88%AC%EC%96%B4-xml--%EC%86%90%ED%8E%B8%EC%A7%91-%EB%B3%B4%ED%98%B8-%EA%B0%80%EB%93%9C--%EB%81%8A%EA%B8%B4-%ED%99%94%EC%82%B4%ED%91%9C-%EC%A0%95%EB%A6%AC-span-classbadge-date11251127span"><img class="emoji" draggable="false" alt="🧱" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f9f1.svg" data-marp-twemoji=""/> 레거시 투어 XML — 손편집 보호 가드 · 끊긴 화살표 정리 <span class="badge-date">11/25~11/27</span></h2>
+<h2 id="%F0%9F%A7%B1-%EB%A0%88%EA%B1%B0%EC%8B%9C-%ED%88%AC%EC%96%B4-xml--%EC%86%90%ED%8E%B8%EC%A7%91-%EB%B3%B4%ED%98%B8-%EA%B0%80%EB%93%9C--%EB%81%8A%EA%B8%B4-%EC%9D%B4%EB%8F%99%ED%95%AB%EC%8A%A4%ED%8C%9F-%EC%A0%95%EB%A6%AC-span-classbadge-date11251127span"><img class="emoji" draggable="false" alt="🧱" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f9f1.svg" data-marp-twemoji=""/> 레거시 투어 XML — 손편집 보호 가드 · 끊긴 이동핫스팟 정리 <span class="badge-date">11/25~11/27</span></h2>
 <table>
 <thead>
 <tr>
@@ -799,13 +820,13 @@
 <td><span class="hl-amber">enforce 전환은 12-10 이후</span> (<a href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10045">IND-10045</a>)</td>
 </tr>
 <tr>
-<td>눌러도 안 가는 화살표</td>
+<td>끊긴 이동핫스팟(눌러도 안 가는 것)</td>
 <td>68행 전부 정리 — 교체 · 숨김(<code>hidden=1</code>, 삭제 0) · 942 바비큐장 복원 · 되돌리기 SQL</td>
 <td><a href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10070">IND-10070</a></td>
 </tr>
 <tr>
 <td>생성기 재발 방지</td>
-<td>목적지가 투어에 없는 화살표·툴팁 출력 안 함 · DB 무변경</td>
+<td>목적지가 투어에 없는 이동핫스팟·툴팁 출력 안 함 · DB 무변경</td>
 <td><a href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10084">IND-10084</a> — 로컬</td>
 </tr>
 <tr>
