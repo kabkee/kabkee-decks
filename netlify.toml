@@ -84,6 +84,15 @@
   to = "/reports/2026-11-27-content-v4-report.html"
   status = 200
 
+# ===== 장소 다국어 전수 점검 (2026-12-01 오너 요청) =====
+# l3_place_i18n 전수 1,791건 + 번역 문제 자동 검출. 고객사 납품 다국어(트래블마트·경기관광공사 등)를
+# 지우거나 덮어쓰기 전에 오너가 직접 보고 판단하기 위한 페이지다.
+# 🚫 같은 이름의 폴더를 만들지 말 것 — 폴더와 파일이 같은 이름이면 pretty URL 이 충돌한다.
+[[redirects]]
+  from = "/reports/i18n-audit"
+  to = "/reports/2026-12-01-place-i18n-audit.html"
+  status = 200
+
 # ===== 레거시 번역 문제 문구 수정 요청 페이지 (2026-11-25 · IND-9870) =====
 # 날짜 파일명 대신 고정 주소로 공유한다. status 200 = rewrite(주소창은 공유 주소 그대로).
 # 🚫 `reports/translation-issues/` 폴더를 만들지 말 것 — 폴더와 파일이 같은 이름이면 Netlify
