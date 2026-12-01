@@ -14,9 +14,6 @@ body{margin:0;background:#111827;color:#e5e7eb;font:15px/1.7 -apple-system,"Pret
 .cp{margin-left:auto;padding:5px 12px;border-radius:8px;border:1px solid #374151;background:#111827;color:#d1d5db;font:inherit;font-size:.76em;cursor:pointer}
 .cp:hover{color:#fff;border-color:#6b7280}
 pre{margin:0;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:14px 16px;white-space:pre-wrap;word-break:break-word;font:13.5px/1.75 "SFMono-Regular",Consolas,"Noto Sans Mono CJK KR",monospace;color:#e5e7eb;max-height:none}
-table{border-collapse:collapse;width:100%;font-size:.88em;margin-top:8px}
-th,td{border:1px solid #1f2937;padding:7px 10px;text-align:left;vertical-align:top}
-th{background:#1f2937;color:#fbbf24;white-space:nowrap}td.t{white-space:nowrap;color:#9ca3af}
 .src{color:#6b7280;font-size:.82em;margin-top:26px;border-top:1px solid #1f2937;padding-top:12px}
 .src code{background:#0b1220;padding:1px 5px;border-radius:4px}
 @media(max-width:700px){.w{padding:16px}.cp{margin-left:0}}
@@ -41,7 +38,7 @@ document.querySelector('.vn-copy').addEventListener('click',async(e)=>{const b=e
 <button type="button" class="hi cp" data-for="p-prompt">📋 프롬프트 본문만 복사 (2494자)</button>
 <button type="button" class="cp" data-for="p-full">📋 전문 복사 (3663자)</button>
 </div>
-<nav class="toc"><a href="#intro">① 작업 지시 (서문)</a><a href="#direction">② 장소(콘텐츠) 소개 글 작성 방향성</a><a href="#prompt">③ 콘텐츠 소개글 작성 요청 프롬프트 (본문)</a><a href="#tail">④ 대상 지정과 이미지 해상도 요청</a><a href="#followups">후속 지시 15건</a></nav>
+<nav class="toc"><a href="#intro">① 작업 지시 (서문)</a><a href="#direction">② 장소(콘텐츠) 소개 글 작성 방향성</a><a href="#prompt">③ 콘텐츠 소개글 작성 요청 프롬프트 (본문)</a><a href="#tail">④ 대상 지정과 이미지 해상도 요청</a></nav>
 <section class="blk" id="intro">
 <h2>① 작업 지시 (서문) <small>331자</small>
 <button type="button" class="cp" data-for="p-intro">📋 이 부분 복사</button></h2>
@@ -145,29 +142,6 @@ https://kabkee-decks.netlify.app/reports/place-scores/v3이건 이전에 작업�
 
 
 그리고 추가로 기존에는 claude haiku 를 이용해서 512px 큐브 이미지로 작업을 했었는데 이번에는 좀 더 큰 이미지로 제공하고자해. retouched_7000.jpg 를 이용하면 더 확실하게 파악할 수 있지 않을까 싶은데 이점까지 고려해서 조사하고 제안해줘 아니면 vr 페이지를 직접 둘러보 ᆯ수 있는지 기존 s3 파일 구조를 파악해서 이미지를 알아서 보고 판단할 수 있는지 어떤 이미지를 사용할 것인지 가능한 512보다는 해상도가 높은 이미지를 이용해서 현장 사진을 상세하게 파악했으면 좋겠어.</pre>
-</section>
-<section class="blk" id="followups">
-<h2>후속 지시 (같은 세션) <small>15건</small></h2>
-<p class="note">프롬프트를 보낸 뒤 오너가 이어서 준 지시다. 작문 규칙을 바꾼 것은 「간접 표현 금지」 한 줄이라, v4 규칙을 복원할 때는 이것까지 같이 봐야 한다.</p>
-<table><thead><tr><th>시각 (KST)</th><th>지시</th></tr></thead><tbody>
-<tr><td class="t">11-27 13:57</td><td>1024 px 크기의 이미지를 큐브 6개 모두 참조하는거야?</td></tr>
-<tr><td class="t">11-27 13:58</td><td>검수부분에 간정적으로 표현하는 것들ㅇf자 글씨나 흰건물이 뭐다. 이런 표현은 아예 안넣으면 좋겠는데 다른 장면 묘사나 파노라마 명칭을 보고 확실한 것만 사용해서 작문했으면 좋겠어</td></tr>
-<tr><td class="t">11-27 14:23</td><td>어짜피 구독내에서 쓰는거고 4시에 초기화되니까 지금 모든 장소에 대해서 opus 5.5 로 작업을 시작해줘!! 가장 빨리 할 수 있는 방법으로 여러 에이전트 돌려서라도 빠른시일에 완료시켜줘 제한시간은 1시간</td></tr>
-<tr><td class="t">11-27 14:30</td><td>한국어로 얘기해</td></tr>
-<tr><td class="t">11-27 14:32</td><td>gpu2070 도 설치해서 바로 진행해줘 내가 로그인해줄게 ncore mac2020 모두 활용해 로그인해줄게</td></tr>
-<tr><td class="t">11-27 14:40</td><td>mac2020 ncore 모두 로그인했어 바로 워커 늘려봐</td></tr>
-<tr><td class="t">11-27 15:13</td><td>기존 장소 소개 백업을 할테니까 일단 덮어씌우는걸로 하자. 기존것과 비교하게 하려면 오히려 동시에 보여주는게 맞긴한데 일단 방법을 찾아봐줘 동시에 비교하게 만들 수 있는 기초 데이터 만들기 나는 확인이후에 되돌리기 기능을 사용해서 덮어씌운걸 되돌릴 수 있으면 좋겠어.
-
-지금 indyspot@DESKTOP-JH-3060 C:\Users\indyspot&gt;  여기에 로그인해둘었는데 wsl 이 아닌가?!!? 2070도 wsl 을 쓰는거야?? ssh 접속한 다음 어떻게 해야 wsl 에 접속할 수 있어?</td></tr>
-<tr><td class="t">11-27 15:15</td><td>45분 밖에 안남았어! 최선을 다해야해</td></tr>
-<tr><td class="t">11-27 15:21</td><td>예상 시간은? 지금 토큰 사용량이 너무 빨라서 100% 금방 도달해버리겠는데?</td></tr>
-<tr><td class="t">11-27 16:01</td><td>다시 시도해줘 이제 리밋 풀렸어</td></tr>
-<tr><td class="t">11-27 16:13</td><td>jh3060접속이 끊겼어??</td></tr>
-<tr><td class="t">11-27 16:13</td><td>너무 많은 리소스를 사용해서 죽어버렸나??</td></tr>
-<tr><td class="t">11-27 16:27</td><td>토큰 사용량이 장난 아닌데??</td></tr>
-<tr><td class="t">11-27 16:29</td><td>이거 마무리하고 내용 정리해서 kabkee-decks 에 보고서 만들고 사용 토큰과 결과물 내역 깔끔하게 v4 로 작업한거 명시해서 전체 항목 볼 수있게 준비해줘</td></tr>
-<tr><td class="t">11-27 16:43</td><td>그만 돌려 나중에 하자 한글만 먼저 하고 나중에 문제가 될 수도 있으니까 번역은 나중에 해</td></tr>
-</tbody></table>
 </section>
 <pre id="p-full" hidden>예전 레거시 파노라마 장면 소개와 장소 소개/설명에 대한 작업을 진행했슨데 이번에는 v4 로 새로운 요청 프롬프트를 이용해서 진행해보려고해. 4시 이전에 확인해서 완료작업해야하니까 일단 기존 테스트용 콘텐츠를 이용해서 v4 로 만들어줘.
 
