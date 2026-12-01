@@ -24,6 +24,7 @@
 #   /reports/place-scores/v3         → v3 가이드 10편(보관)
 #   /reports/place-scores/v4         → v4 콘텐츠 소개글 시범 10편(Sonnet) (생성: look360_content_studio/scripts/visitor-place-text/render-content-v4.mjs)
 #   /reports/place-scores/v4-opus    → v4 시범 10편 Opus 비교판
+#   /reports/place-scores/v4-set16   → v4 오너 지목 16편(Sonnet) · 콘텐츠 유형 10종 · 작문 비교
 #   /reports/place-scores/v4-report  → v4 전체 1,636곳 생성 보고서(사용량·결과물) · 현재
 #   /reports/place-scores/v4-all     → v4 전체 1,636곳 항목 검수(기존 글 ‖ v4 나란히 · d/{place_uid}.js)
 # 생성: look360_content_studio/scripts/visitor-place-text/version-nav.mjs (탭이 이 주소를 절대 경로로 가리킨다)
@@ -55,6 +56,13 @@
   from = "/reports/place-scores/v4-all"
   to = "/reports/content-v4-all/index.html"
   status = 200
+# 2026-12-01 오너 지목 16곳(Sonnet) — 콘텐츠 유형 10종. 생성: look360_content_studio 의
+#   gen-content-v4.mjs(V4_OUT=data/content-v4-set16.json) → render-content-v4.mjs --meta scripts/visitor-place-text/content-v4-set16-meta.json
+[[redirects]]
+  from = "/reports/place-scores/v4-set16"
+  to = "/reports/2026-12-01-content-intro-v4-set16.html"
+  status = 200
+
 [[redirects]]
   from = "/reports/place-scores/v4-opus"
   to = "/reports/2026-11-27-content-intro-v4-opus.html"
