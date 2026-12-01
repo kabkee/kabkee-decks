@@ -1,0 +1,270 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>콘텐츠 소개글 v4 — 요청 프롬프트 원문</title><style>
+body{margin:0;background:#111827;color:#e5e7eb;font:15px/1.7 -apple-system,"Pretendard","Noto Sans KR",sans-serif}
+.w{max-width:1000px;margin:0 auto;padding:24px}a{color:#93c5fd}h1{font-size:1.5em;margin:.2em 0}
+.lead{color:#9ca3af;font-size:.92em}.lead li{margin:3px 0}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.act button{padding:10px 16px;border-radius:10px;border:1px solid #374151;background:#1f2937;color:#e5e7eb;font:inherit;font-size:.9em;font-weight:600;cursor:pointer}
+.act button.hi{background:#fbbf24;color:#111827;border-color:#fbbf24}.act button:hover{filter:brightness(1.12)}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.toc a{background:#1f2937;padding:4px 10px;border-radius:8px;text-decoration:none;font-size:.85em}
+.blk{background:#0b1220;border:1px solid #1f2937;border-radius:14px;padding:18px 20px;margin:20px 0}
+.blk h2{margin:0 0 6px;font-size:1.12em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.blk h2 small{font-weight:400;color:#6b7280;font-size:.68em}
+.blk .note{margin:0 0 10px;color:#9ca3af;font-size:.86em}
+.cp{margin-left:auto;padding:5px 12px;border-radius:8px;border:1px solid #374151;background:#111827;color:#d1d5db;font:inherit;font-size:.76em;cursor:pointer}
+.cp:hover{color:#fff;border-color:#6b7280}
+pre{margin:0;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:14px 16px;white-space:pre-wrap;word-break:break-word;font:13.5px/1.75 "SFMono-Regular",Consolas,"Noto Sans Mono CJK KR",monospace;color:#e5e7eb;max-height:none}
+table{border-collapse:collapse;width:100%;font-size:.88em;margin-top:8px}
+th,td{border:1px solid #1f2937;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#1f2937;color:#fbbf24;white-space:nowrap}td.t{white-space:nowrap;color:#9ca3af}
+.src{color:#6b7280;font-size:.82em;margin-top:26px;border-top:1px solid #1f2937;padding-top:12px}
+.src code{background:#0b1220;padding:1px 5px;border-radius:4px}
+@media(max-width:700px){.w{padding:16px}.cp{margin-left:0}}
+</style></head><body><!-- version-nav:start --><style>
+.vn{background:#0b1220;border-bottom:1px solid #1f2937}.vn .w{max-width:1180px;margin:0 auto;padding:10px 24px 0;display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}
+.vn .lbl{color:#6b7280;font-size:.72em;margin:0 8px 10px 0}
+.vn-tab{display:flex;flex-direction:column;padding:8px 16px 9px;border-radius:10px 10px 0 0;color:#9ca3af;text-decoration:none;border:1px solid transparent;border-bottom:0}
+.vn-tab b{font-size:.86em;font-weight:700}.vn-tab small{font-size:.68em;opacity:.85}
+.vn-tab:hover{color:#e5e7eb;background:#111827;text-decoration:none}.vn-tab.on{background:#111827;color:#fff;border-color:#374151}.vn-tab.on b{color:#fbbf24}
+.vn-copy{margin:0 0 9px auto;padding:6px 12px;border-radius:8px;border:1px solid #374151;background:#111827;color:#d1d5db;font:inherit;font-size:.74em;cursor:pointer}.vn-copy:hover{color:#fff;border-color:#6b7280}
+@media(max-width:760px){.vn .w{padding:8px 14px 0}.vn-tab{padding:7px 10px 8px}}
+</style><nav class="vn" aria-label="버전"><div class="w"><span class="lbl">글 버전</span><a class="vn-tab" href="/reports/place-scores/v1"><b>v1 · 블로그 감성</b><small>감상 에세이 · 시범 4편 · 보관</small></a><a class="vn-tab" href="/reports/place-scores/v2"><b>v2 · 현장 리포트</b><small>촬영 기록·현장 기록·확인 시설 · 시범 10편 · 보관</small></a><a class="vn-tab" href="/reports/place-scores/v3"><b>v3 · 가이드</b><small>웹 조사·장면별 가이드·검수 정보 · 시범 10편 · 보관</small></a><a class="vn-tab" href="/reports/place-scores/v4"><b>v4 · 시범 10곳</b><small>콘텐츠 소개글 시범 · Sonnet/Opus 비교</small></a><a class="vn-tab" href="/reports/place-scores/v4-set16"><b>v4 · 유형별 16곳</b><small>콘텐츠 유형 10종 · Sonnet 5.5 · 작문 비교</small></a><a class="vn-tab" href="/reports/content-v4"><b>v4 · 전체 1,636곳</b><small>Opus 5.5 · 보고서·전체 항목 보기 · 현재</small></a><a class="vn-tab on" href="/reports/place-scores/v4-prompt" aria-current="page"><b>📋 v4 · 요청 프롬프트</b><small>오너 전달 원문 3,663자 · 복사용</small></a><button type="button" class="vn-copy" data-route="/reports/place-scores/v4-prompt" title="https://kabkee-decks.netlify.app/reports/place-scores/v4-prompt">🔗 이 버전 링크 복사</button></div></nav><script>
+document.querySelector('.vn-copy').addEventListener('click',async(e)=>{const b=e.currentTarget,u=location.origin+b.dataset.route;try{await navigator.clipboard.writeText(u);b.textContent='✅ 복사됨 · '+u}catch(_){b.textContent=u}setTimeout(()=>{b.textContent='🔗 이 버전 링크 복사'},4000)});
+</script><!-- version-nav:end --><div class="w">
+<h1>콘텐츠 소개글 v4 · 요청 프롬프트 <small style="font-size:.55em;color:#9ca3af">오너 전달 원문 · 2026. 11. 27. 12시 31분 4초 (KST) · 3663자</small></h1>
+<ul class="lead">
+<li>v4 생성에 실제로 쓰인 <b>오너 전달 원문</b>이다. 세션 로그에서 그대로 떼어냈고 문구를 다듬지 않았다(오타·띄어쓰기 포함).</li>
+<li>정본은 구글 슬라이드 32~38쪽이다 — <a href="https://docs.google.com/presentation/d/1WzMlP4WQ0EXnh7RRM--MrS8riu5U5C-fVuyMP8RZqTE/edit" target="_blank" rel="noopener">슬라이드 열기 ↗</a></li>
+<li>결과물은 <a href="/reports/place-scores/v4">시범 10곳(Sonnet)</a> · <a href="/reports/place-scores/v4-opus">시범 10곳(Opus)</a> · <a href="/reports/place-scores/v4-set16">유형별 16곳</a> · <a href="/reports/content-v4">전체 1,636곳</a> 에서 볼 수 있다.</li>
+</ul>
+<div class="act">
+<button type="button" class="hi cp" data-for="p-prompt">📋 프롬프트 본문만 복사 (2494자)</button>
+<button type="button" class="cp" data-for="p-full">📋 전문 복사 (3663자)</button>
+</div>
+<nav class="toc"><a href="#intro">① 작업 지시 (서문)</a><a href="#direction">② 장소(콘텐츠) 소개 글 작성 방향성</a><a href="#prompt">③ 콘텐츠 소개글 작성 요청 프롬프트 (본문)</a><a href="#tail">④ 대상 지정과 이미지 해상도 요청</a><a href="#followups">후속 지시 15건</a></nav>
+<section class="blk" id="intro">
+<h2>① 작업 지시 (서문) <small>331자</small>
+<button type="button" class="cp" data-for="p-intro">📋 이 부분 복사</button></h2>
+<p class="note">v4 로 진행한다는 지시와 정본 슬라이드 링크. 프롬프트 본문은 아니다.</p>
+<pre id="p-intro">예전 레거시 파노라마 장면 소개와 장소 소개/설명에 대한 작업을 진행했슨데 이번에는 v4 로 새로운 요청 프롬프트를 이용해서 진행해보려고해. 4시 이전에 확인해서 완료작업해야하니까 일단 기존 테스트용 콘텐츠를 이용해서 v4 로 만들어줘.
+
+https://docs.google.com/presentation/d/1WzMlP4WQ0EXnh7RRM--MrS8riu5U5C-fVuyMP8RZqTE/edit?slide=id.h3a1b63fcb62ada90_3_100#slide=id.h3a1b63fcb62ada90_3_100 에서 32~38 슬라이드 확인해보면되고. 주요 프롬프트 내용은 다음과 같아.</pre>
+</section>
+<section class="blk" id="direction">
+<h2>② 장소(콘텐츠) 소개 글 작성 방향성 <small>387자</small>
+<button type="button" class="cp" data-for="p-direction">📋 이 부분 복사</button></h2>
+<p class="note">명칭을 «콘텐츠 소개글» 로 바꾸고 글의 구성 3단을 정한 부분.</p>
+<pre id="p-direction">[Look360 플랫폼] 장소(콘텐츠) 소개 글 작성 방향성
+
+기존의 장소 : 
+(한 줄) 소개
+설명 == 콘텐츠 소개글
+1. 앞으로 명칭을 &quot;장소&quot; 소개글이 아닌 &quot;콘텐츠&quot; 소개글이라고 할 것
+2. 콘텐츠 소개글의 구성은 아래와 같이 할 것
+1) 장소에 대한 소개 (v3처럼)
+2) VR투어 콘텐츠의 구성 및 기본정보
+- 노드수량 및 촬영일, 콘텐츠의 취지 (무엇을 담았나?)
+- ex) 이 투어는 전시실이 아니라 이런 부대 공간을 보여 준다. 무대와 객석을 갖춘 실내 대강당, 야외 반원형 공연마당, 강의실 형태의 교육실(배움터), 탁자를 ㄷ자로 배열한 회의실(모임터)이 차례로 이어진다. 모두 2023년 5월 촬영 당시의 모습이다.
+3) (주요) 파노라마 이름 나열 (중복일 경우 생략)</pre>
+</section>
+<section class="blk" id="prompt">
+<h2>③ 콘텐츠 소개글 작성 요청 프롬프트 (본문) <small>2494자</small>
+<button type="button" class="cp" data-for="p-prompt">📋 이 부분 복사</button></h2>
+<p class="note">실제 생성에 쓰인 프롬프트 본문. 복사해서 바로 쓸 수 있는 덩이는 이것이다.</p>
+<pre id="p-prompt">[Look360 플랫폼] Look360 VR투어 콘텐츠 소개글 작성 요청 프롬프트
+
+--- 너의 Role ---
+1.너는 사람들에게 Look360 서비스의 VR투어 콘텐츠를 소개하고 설명하는 VR투어 전문가야. 
+2. 아래의 내용을 참고하여 각 VR투어 콘텐츠에 대한 소개글을 작성해줘. 
+3. 니가 VR투어 콘텐츠에 담긴 장소의 주인이라고 생각하고 글을 작성해줘. 
+
+--- Look360 VR투어 콘텐츠의 목적 (소비자 측면) ---
+- 사람들은 아래와 같이 몇 가지 이유로 VR 투어 콘텐츠를 열람해
+1. 순수한 호기심 (일종의 관음증)
+- 이 장소는 어떻게 생겼을까? 그리고 무엇이 있을까?에 대한 시각적인 궁금즘을 해소하기 위해
+2. 시각적인 정보 습득
+- 특정 장소에 가볼만한지 판단하기 위해 (내부크기, 허용인원, 분위기, 시설 확인 등등)
+3. 실제 현장 방문 불가능 시 대리만족
+- (주로 시간이 없거나 너무 멀어서) 실제로 못가볼 거 360 파노라마 VR로라도 봐야지
+
+--- Look360 VR투어 콘텐츠의 목적 (장소 소유자 측면) ---
+1. 기록으로 남기기 위해 (공적, 사적인 목적 모두)
+- ex) 문화유산 현장, 개인집, 여행현장, 소중한 순간 등
+2. 잠재고객을 유치하기 위한 온라인 마케팅 수단 중 하나
+- 주로 식당, 카페, 매장 같은 상업시설
+3. 홍보하기 위해
+- 주로 공공기관의 작업한 결과물을 알리기 위함 (시설, 축제현장 등등)
+4. 자랑하기 위해
+- ex) 개인집 - 내가 얼마나 잘 사는지 와서 봐봐. 부럽지? 
+
+--- Look360 VR투어 콘텐츠의 구성 ---
+1. 대부분의 Look360 VR투어 콘텐츠는 1개 이상의 개별 360도 파노라마 scene의 묶음으로 구성되어 있음
+2. Look360 VR투어 콘텐츠에는 대부분이 실제 오프라인 현장의 모습이 담겨있지만 CG로 제작한 가상의 공간을 담은 것들도 있음 
+3. 일부 VR 콘텐츠에는 내가 지금 어디서 어느 방향을 보고 있는지 알 수 있는 지도/미니맵 기능이 포함되어 있음
+4. 일부 VR 콘텐츠에는 특정 좌표(x, y)에 정보가 담긴 hotspot들이 포함되어 있음
+5. 일부 VR 콘텐츠에는 360도가 아닌 2D flat 파노라마가 포함되어 있음
+--- VR 콘텐츠 소개글 작성 지침 ---
+1. VR 콘텐츠에 포함된 장소에 대한 충분한 이해 필수
+- 기본적인 사실관계 및 그동안 있었던 일들 등등 (정체성, 역사, 배경, 주요 특징, 문화적·사회적 의미 등)
+2. 장소에는 소상공인 매장부터 대형 관광지까지 다양한 종류의 장소가 있다는 점을 감안하고 각 장소의 성격에 맞게 작성할 것
+- 예를 들어 광화문 같은 문화유산은 역사적인 사실 등에 포커스를 두는 반면 갓 오픈해서 아무도 모르는 소상공인 식당 같은 경우에는 니가 식당주인이라고 생각하고 식당주인 입장에서 알리고 싶은 내용에 포커스해서 작성할 것 
+3. 하나의 Look360 VR 투어는 하나의 장소를 가질 수도 있고 여러개의 장소들을 포함할수도 있음
+- 하나의 장소일 경우에는 해당 장소에만 집중하면 됨
+- 장소가 여러개일 때는 아마 특정 테마(주제)로 장소들이 그룹화되었을거야. 이 경우에는 해당 주제가 가장 중요하니 해당 주제에 대해 리서치해서 소개글을 작성해줘
+4. &quot;둘러보기 포인트&quot;라는 제목의 항목을 추가하여 VR 콘텐츠의 감상(둘러보기) 포인트가 무엇인지 2~5문장 정도로 작성해줘.
+- 이때 단순히 &quot;어디에 뭐가 보인다&quot; -&gt; 이런 식으로 나열하지 말고 &quot;거기에 뭐가 보이는게 무슨 의미가 있는가&quot;를 고민해서 작성해줘
+- 이 파노라마 VR을 보는 사람들의 배경이 각각 다를 수 있을텐데 (예를 들면 학교의 경우 예비입학생, 재학생, 졸업생, 학무보 등등) 각각 주요 타겟 사용자에게 어떤 의미가 있을지 고민 후 작성해줘.
+5. 분량은 1,000글자  이내로 작성해줘
+6. 작성할 때 참고하는 외부 자료 신뢰할 수 있는 대상의 소스를 사용해줘
+- 공식 홈페이지, 공공기관 자료, 신뢰할 수 있는 언론보도 등을 우선 참고하고 사실이 확인되지 않은 자료를 사용하지 말 것
+7. 부정적인 뉘앙스의 내용은 배제할 것
+8. 촬영일 정보도 참고할 것
+- 촬영 당시의 현장 모습과 지금은 다를 수 있음
+
+--- VR 콘텐츠 한줄소개글 작성 ---
+1. 콘텐츠 소개글 본문 내용을 한 줄로 요약한 콘텐츠 한줄소개를 작성해줘.
+
+--- VR 콘텐츠의 각각 파노라마 scene 소개글 작성 ---
+1. 각 파노라마 scene을 360도 전방위로 모두 둘러본 후 핵심 둘러보기 포인트(시각적 풍경)을 간략하게 묘사해줘 
+2. 위 1번의 묘사된 풍경/포인트가 이 파노라마 VR을 보는 사람들에게 어떤 의미(감상 포인트)가 있는지 1~2문장으로 작성해줘. 
+VR 콘텐츠 소개글의 “둘러보고 포인트”와 성격 유사함
+
+--- Look360 VR투어 콘테츠 확인 방법 ---
+1. 모든 Look360 VR투어 콘텐츠는 고유의 URL을 가짐
+- 콘텐츠 내 모든 개별 파노라마 노드 또한 자신만의 고유의 URL을 가짐
+2. 니가 직접 브라우저에서 볼 경우 반드시 각 파노라마를 360도로 둘러보길 바래</pre>
+</section>
+<section class="blk" id="tail">
+<h2>④ 대상 지정과 이미지 해상도 요청 <small>445자</small>
+<button type="button" class="cp" data-for="p-tail">📋 이 부분 복사</button></h2>
+<p class="note">시범 대상 URL, v3 참고 링크, 512px 대신 더 큰 이미지를 쓰라는 요청.</p>
+<pre id="p-tail">위의 내용을 참고하여 https://look360.kr/vr/iuk_univ/iuk_univ/11183 를 소개하는 글을 작성해줘.  
+
+
+https://kabkee-decks.netlify.app/reports/place-scores/v3이건 이전에 작업했던 내역들 확인할 수 있어.
+
+
+그리고 추가로 기존에는 claude haiku 를 이용해서 512px 큐브 이미지로 작업을 했었는데 이번에는 좀 더 큰 이미지로 제공하고자해. retouched_7000.jpg 를 이용하면 더 확실하게 파악할 수 있지 않을까 싶은데 이점까지 고려해서 조사하고 제안해줘 아니면 vr 페이지를 직접 둘러보 ᆯ수 있는지 기존 s3 파일 구조를 파악해서 이미지를 알아서 보고 판단할 수 있는지 어떤 이미지를 사용할 것인지 가능한 512보다는 해상도가 높은 이미지를 이용해서 현장 사진을 상세하게 파악했으면 좋겠어.</pre>
+</section>
+<section class="blk" id="followups">
+<h2>후속 지시 (같은 세션) <small>15건</small></h2>
+<p class="note">프롬프트를 보낸 뒤 오너가 이어서 준 지시다. 작문 규칙을 바꾼 것은 「간접 표현 금지」 한 줄이라, v4 규칙을 복원할 때는 이것까지 같이 봐야 한다.</p>
+<table><thead><tr><th>시각 (KST)</th><th>지시</th></tr></thead><tbody>
+<tr><td class="t">11-27 13:57</td><td>1024 px 크기의 이미지를 큐브 6개 모두 참조하는거야?</td></tr>
+<tr><td class="t">11-27 13:58</td><td>검수부분에 간정적으로 표현하는 것들ㅇf자 글씨나 흰건물이 뭐다. 이런 표현은 아예 안넣으면 좋겠는데 다른 장면 묘사나 파노라마 명칭을 보고 확실한 것만 사용해서 작문했으면 좋겠어</td></tr>
+<tr><td class="t">11-27 14:23</td><td>어짜피 구독내에서 쓰는거고 4시에 초기화되니까 지금 모든 장소에 대해서 opus 5.5 로 작업을 시작해줘!! 가장 빨리 할 수 있는 방법으로 여러 에이전트 돌려서라도 빠른시일에 완료시켜줘 제한시간은 1시간</td></tr>
+<tr><td class="t">11-27 14:30</td><td>한국어로 얘기해</td></tr>
+<tr><td class="t">11-27 14:32</td><td>gpu2070 도 설치해서 바로 진행해줘 내가 로그인해줄게 ncore mac2020 모두 활용해 로그인해줄게</td></tr>
+<tr><td class="t">11-27 14:40</td><td>mac2020 ncore 모두 로그인했어 바로 워커 늘려봐</td></tr>
+<tr><td class="t">11-27 15:13</td><td>기존 장소 소개 백업을 할테니까 일단 덮어씌우는걸로 하자. 기존것과 비교하게 하려면 오히려 동시에 보여주는게 맞긴한데 일단 방법을 찾아봐줘 동시에 비교하게 만들 수 있는 기초 데이터 만들기 나는 확인이후에 되돌리기 기능을 사용해서 덮어씌운걸 되돌릴 수 있으면 좋겠어.
+
+지금 indyspot@DESKTOP-JH-3060 C:\Users\indyspot&gt;  여기에 로그인해둘었는데 wsl 이 아닌가?!!? 2070도 wsl 을 쓰는거야?? ssh 접속한 다음 어떻게 해야 wsl 에 접속할 수 있어?</td></tr>
+<tr><td class="t">11-27 15:15</td><td>45분 밖에 안남았어! 최선을 다해야해</td></tr>
+<tr><td class="t">11-27 15:21</td><td>예상 시간은? 지금 토큰 사용량이 너무 빨라서 100% 금방 도달해버리겠는데?</td></tr>
+<tr><td class="t">11-27 16:01</td><td>다시 시도해줘 이제 리밋 풀렸어</td></tr>
+<tr><td class="t">11-27 16:13</td><td>jh3060접속이 끊겼어??</td></tr>
+<tr><td class="t">11-27 16:13</td><td>너무 많은 리소스를 사용해서 죽어버렸나??</td></tr>
+<tr><td class="t">11-27 16:27</td><td>토큰 사용량이 장난 아닌데??</td></tr>
+<tr><td class="t">11-27 16:29</td><td>이거 마무리하고 내용 정리해서 kabkee-decks 에 보고서 만들고 사용 토큰과 결과물 내역 깔끔하게 v4 로 작업한거 명시해서 전체 항목 볼 수있게 준비해줘</td></tr>
+<tr><td class="t">11-27 16:43</td><td>그만 돌려 나중에 하자 한글만 먼저 하고 나중에 문제가 될 수도 있으니까 번역은 나중에 해</td></tr>
+</tbody></table>
+</section>
+<pre id="p-full" hidden>예전 레거시 파노라마 장면 소개와 장소 소개/설명에 대한 작업을 진행했슨데 이번에는 v4 로 새로운 요청 프롬프트를 이용해서 진행해보려고해. 4시 이전에 확인해서 완료작업해야하니까 일단 기존 테스트용 콘텐츠를 이용해서 v4 로 만들어줘.
+
+https://docs.google.com/presentation/d/1WzMlP4WQ0EXnh7RRM--MrS8riu5U5C-fVuyMP8RZqTE/edit?slide=id.h3a1b63fcb62ada90_3_100#slide=id.h3a1b63fcb62ada90_3_100 에서 32~38 슬라이드 확인해보면되고. 주요 프롬프트 내용은 다음과 같아.
+
+[Look360 플랫폼] 장소(콘텐츠) 소개 글 작성 방향성
+
+기존의 장소 : 
+(한 줄) 소개
+설명 == 콘텐츠 소개글
+1. 앞으로 명칭을 &quot;장소&quot; 소개글이 아닌 &quot;콘텐츠&quot; 소개글이라고 할 것
+2. 콘텐츠 소개글의 구성은 아래와 같이 할 것
+1) 장소에 대한 소개 (v3처럼)
+2) VR투어 콘텐츠의 구성 및 기본정보
+- 노드수량 및 촬영일, 콘텐츠의 취지 (무엇을 담았나?)
+- ex) 이 투어는 전시실이 아니라 이런 부대 공간을 보여 준다. 무대와 객석을 갖춘 실내 대강당, 야외 반원형 공연마당, 강의실 형태의 교육실(배움터), 탁자를 ㄷ자로 배열한 회의실(모임터)이 차례로 이어진다. 모두 2023년 5월 촬영 당시의 모습이다.
+3) (주요) 파노라마 이름 나열 (중복일 경우 생략)
+
+[Look360 플랫폼] Look360 VR투어 콘텐츠 소개글 작성 요청 프롬프트
+
+--- 너의 Role ---
+1.너는 사람들에게 Look360 서비스의 VR투어 콘텐츠를 소개하고 설명하는 VR투어 전문가야. 
+2. 아래의 내용을 참고하여 각 VR투어 콘텐츠에 대한 소개글을 작성해줘. 
+3. 니가 VR투어 콘텐츠에 담긴 장소의 주인이라고 생각하고 글을 작성해줘. 
+
+--- Look360 VR투어 콘텐츠의 목적 (소비자 측면) ---
+- 사람들은 아래와 같이 몇 가지 이유로 VR 투어 콘텐츠를 열람해
+1. 순수한 호기심 (일종의 관음증)
+- 이 장소는 어떻게 생겼을까? 그리고 무엇이 있을까?에 대한 시각적인 궁금즘을 해소하기 위해
+2. 시각적인 정보 습득
+- 특정 장소에 가볼만한지 판단하기 위해 (내부크기, 허용인원, 분위기, 시설 확인 등등)
+3. 실제 현장 방문 불가능 시 대리만족
+- (주로 시간이 없거나 너무 멀어서) 실제로 못가볼 거 360 파노라마 VR로라도 봐야지
+
+--- Look360 VR투어 콘텐츠의 목적 (장소 소유자 측면) ---
+1. 기록으로 남기기 위해 (공적, 사적인 목적 모두)
+- ex) 문화유산 현장, 개인집, 여행현장, 소중한 순간 등
+2. 잠재고객을 유치하기 위한 온라인 마케팅 수단 중 하나
+- 주로 식당, 카페, 매장 같은 상업시설
+3. 홍보하기 위해
+- 주로 공공기관의 작업한 결과물을 알리기 위함 (시설, 축제현장 등등)
+4. 자랑하기 위해
+- ex) 개인집 - 내가 얼마나 잘 사는지 와서 봐봐. 부럽지? 
+
+--- Look360 VR투어 콘텐츠의 구성 ---
+1. 대부분의 Look360 VR투어 콘텐츠는 1개 이상의 개별 360도 파노라마 scene의 묶음으로 구성되어 있음
+2. Look360 VR투어 콘텐츠에는 대부분이 실제 오프라인 현장의 모습이 담겨있지만 CG로 제작한 가상의 공간을 담은 것들도 있음 
+3. 일부 VR 콘텐츠에는 내가 지금 어디서 어느 방향을 보고 있는지 알 수 있는 지도/미니맵 기능이 포함되어 있음
+4. 일부 VR 콘텐츠에는 특정 좌표(x, y)에 정보가 담긴 hotspot들이 포함되어 있음
+5. 일부 VR 콘텐츠에는 360도가 아닌 2D flat 파노라마가 포함되어 있음
+--- VR 콘텐츠 소개글 작성 지침 ---
+1. VR 콘텐츠에 포함된 장소에 대한 충분한 이해 필수
+- 기본적인 사실관계 및 그동안 있었던 일들 등등 (정체성, 역사, 배경, 주요 특징, 문화적·사회적 의미 등)
+2. 장소에는 소상공인 매장부터 대형 관광지까지 다양한 종류의 장소가 있다는 점을 감안하고 각 장소의 성격에 맞게 작성할 것
+- 예를 들어 광화문 같은 문화유산은 역사적인 사실 등에 포커스를 두는 반면 갓 오픈해서 아무도 모르는 소상공인 식당 같은 경우에는 니가 식당주인이라고 생각하고 식당주인 입장에서 알리고 싶은 내용에 포커스해서 작성할 것 
+3. 하나의 Look360 VR 투어는 하나의 장소를 가질 수도 있고 여러개의 장소들을 포함할수도 있음
+- 하나의 장소일 경우에는 해당 장소에만 집중하면 됨
+- 장소가 여러개일 때는 아마 특정 테마(주제)로 장소들이 그룹화되었을거야. 이 경우에는 해당 주제가 가장 중요하니 해당 주제에 대해 리서치해서 소개글을 작성해줘
+4. &quot;둘러보기 포인트&quot;라는 제목의 항목을 추가하여 VR 콘텐츠의 감상(둘러보기) 포인트가 무엇인지 2~5문장 정도로 작성해줘.
+- 이때 단순히 &quot;어디에 뭐가 보인다&quot; -&gt; 이런 식으로 나열하지 말고 &quot;거기에 뭐가 보이는게 무슨 의미가 있는가&quot;를 고민해서 작성해줘
+- 이 파노라마 VR을 보는 사람들의 배경이 각각 다를 수 있을텐데 (예를 들면 학교의 경우 예비입학생, 재학생, 졸업생, 학무보 등등) 각각 주요 타겟 사용자에게 어떤 의미가 있을지 고민 후 작성해줘.
+5. 분량은 1,000글자  이내로 작성해줘
+6. 작성할 때 참고하는 외부 자료 신뢰할 수 있는 대상의 소스를 사용해줘
+- 공식 홈페이지, 공공기관 자료, 신뢰할 수 있는 언론보도 등을 우선 참고하고 사실이 확인되지 않은 자료를 사용하지 말 것
+7. 부정적인 뉘앙스의 내용은 배제할 것
+8. 촬영일 정보도 참고할 것
+- 촬영 당시의 현장 모습과 지금은 다를 수 있음
+
+--- VR 콘텐츠 한줄소개글 작성 ---
+1. 콘텐츠 소개글 본문 내용을 한 줄로 요약한 콘텐츠 한줄소개를 작성해줘.
+
+--- VR 콘텐츠의 각각 파노라마 scene 소개글 작성 ---
+1. 각 파노라마 scene을 360도 전방위로 모두 둘러본 후 핵심 둘러보기 포인트(시각적 풍경)을 간략하게 묘사해줘 
+2. 위 1번의 묘사된 풍경/포인트가 이 파노라마 VR을 보는 사람들에게 어떤 의미(감상 포인트)가 있는지 1~2문장으로 작성해줘. 
+VR 콘텐츠 소개글의 “둘러보고 포인트”와 성격 유사함
+
+--- Look360 VR투어 콘테츠 확인 방법 ---
+1. 모든 Look360 VR투어 콘텐츠는 고유의 URL을 가짐
+- 콘텐츠 내 모든 개별 파노라마 노드 또한 자신만의 고유의 URL을 가짐
+2. 니가 직접 브라우저에서 볼 경우 반드시 각 파노라마를 360도로 둘러보길 바래
+
+위의 내용을 참고하여 https://look360.kr/vr/iuk_univ/iuk_univ/11183 를 소개하는 글을 작성해줘.  
+
+
+https://kabkee-decks.netlify.app/reports/place-scores/v3이건 이전에 작업했던 내역들 확인할 수 있어.
+
+
+그리고 추가로 기존에는 claude haiku 를 이용해서 512px 큐브 이미지로 작업을 했었는데 이번에는 좀 더 큰 이미지로 제공하고자해. retouched_7000.jpg 를 이용하면 더 확실하게 파악할 수 있지 않을까 싶은데 이점까지 고려해서 조사하고 제안해줘 아니면 vr 페이지를 직접 둘러보 ᆯ수 있는지 기존 s3 파일 구조를 파악해서 이미지를 알아서 보고 판단할 수 있는지 어떤 이미지를 사용할 것인지 가능한 512보다는 해상도가 높은 이미지를 이용해서 현장 사진을 상세하게 파악했으면 좋겠어.</pre>
+<p class="src">원문 보관 <code>look360_content_studio/scripts/visitor-place-text/content-v4-prompt.json</code> · 생성 <code>scripts/visitor-place-text/render-content-v4-prompt.mjs</code> · 출처 세션 <code>d1bddb89-d7d1-4a3c-9fb1-2f2027fcdec6</code> (cwd <code>/home/kabkee/projects/Look360_ksq1.2</code>) · 이 쪽 생성 2026-12-01</p>
+</div>
+<script>
+document.querySelectorAll('.cp').forEach((b) => b.addEventListener('click', async () => {
+  const el = document.getElementById(b.dataset.for); if (!el) return;
+  const txt = el.textContent, keep = b.textContent;
+  try { await navigator.clipboard.writeText(txt); b.textContent = '✅ 복사됨 · ' + txt.length + '자'; }
+  catch (_) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = '⚠️ 직접 Ctrl+C'; }
+  setTimeout(() => { b.textContent = keep; }, 3000);
+}));
+</script>
+</body></html>
