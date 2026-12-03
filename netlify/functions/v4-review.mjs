@@ -123,18 +123,20 @@ export default async (req) => {
       if (c.error) return json({ error: `[${i}] ${c.error}` }, 400);
       clean.push(c);
     }
-    const counts = new Map();
-    for (const c of clean) {
-      if (!counts.has(c.place)) counts.set(c.place, (await store.list({ prefix: `${c.place}/` })).blobs.length);
-      if (counts.get(c.place) + clean.filter((x) => x.place === c.place).length > MAX_PER_PLACE) return json({ error: `장소 ${c.place} 의 기록이 한도(${MAX_PER_PLACE})에 도달했습니다` }, 429);
-    }
+    // 장소별로 묶어 «장소끼리는 병렬, 같은 장소 안에서는 쓴 순서대로» 저장한다(함수 제한시간 안에서 큰 배치를 처리하려고).
+    const byPlace = new Map();
+    for (const c of clean) (byPlace.get(c.place) ?? byPlace.set(c.place, []).get(c.place)).push(c);
+    const over = (await Promise.all([...byPlace].map(async ([pl, evs]) => (await store.list({ prefix: `${pl}/` })).blobs.length + evs.length > MAX_PER_PLACE ? pl : null))).find(Boolean);
+    if (over) return json({ error: `장소 ${over} 의 기록이 한도(${MAX_PER_PLACE})에 도달했습니다` }, 429);
     const saved = [];
-    for (const c of clean) {
-      const ev = { id: crypto.randomUUID().slice(0, 8), ...c, createdAt: new Date().toISOString() };
-      await store.setJSON(`${ev.place}/${ev.createdAt}-${ev.id}-${ev.kind}`, ev);
-      saved.push(ev);
-      await new Promise((r) => setTimeout(r, 2)); // 같은 ms 안의 연속 이벤트도 키 순서가 쓴 순서와 같도록(랜덤 id 가 순서를 뒤집지 않게)
-    }
+    await Promise.all([...byPlace.values()].map(async (evs) => {
+      for (const c of evs) {
+        const ev = { id: crypto.randomUUID().slice(0, 8), ...c, createdAt: new Date().toISOString() };
+        await store.setJSON(`${ev.place}/${ev.createdAt}-${ev.id}-${ev.kind}`, ev);
+        saved.push(ev);
+        await new Promise((r) => setTimeout(r, 2)); // 같은 ms 안의 연속 이벤트도 키 순서가 쓴 순서와 같도록
+      }
+    }));
     return json(Array.isArray(body?.events) ? { saved: saved.length, events: saved } : saved[0], 201);
   }
 
