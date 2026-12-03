@@ -76,8 +76,9 @@ function draw(){
   const sv=SV[x.p]||{},st=stOf(x.p),pt=(sv.t&&sv.t.v)||[],ed=sv.e&&sv.e.v&&(sv.e.v.intro||sv.e.v.desc),mm=sv.m&&sv.m.v;
   const rb=(SB[st]?'<span class="tg" style="background:'+(st==='done'?'#166534;color:#bbf7d0':st==='hold'?'#92400e;color:#fde68a':'#374151;color:#d1d5db')+'">'+SB[st][0]+' '+SB[st][1]+'</span>':'<span class="tg" style="background:#1f2937;color:#9ca3af">미검수</span>')
    +pt.map(k=>'<span class="tg" style="background:#7c2d12;color:#fed7aa">🏷 '+esc(TAGL[k]||k)+'</span>').join('')+(ed?'<span class="tg" style="background:#1e3a5f;color:#bfdbfe">✏️ 편집됨</span>':'');
+  const ls=[sv.s,sv.t,sv.m,sv.e].filter(Boolean).sort((a,b)=>b.at<a.at?-1:1)[0];
   return '<div class="card"><h3>'+esc(x.n)+' '+tags+'<span class="m">uid '+x.p+' · 조회 '+x.h.toLocaleString()+' · 노출 '+x.i.toLocaleString()+' · 출처 '+x.s+'건</span></h3>'
-   +'<div style="margin:2px 0 4px">'+rb+(mm?' <span class="m" style="color:#cbd5e1">📝 '+esc(mm.slice(0,60))+(mm.length>60?'…':'')+'</span>':'')+'</div>'
+   +'<div style="margin:2px 0 4px">'+rb+(ls?' <span class="m">· 마지막 변경 '+esc(ls.by)+' '+esc(ls.at.slice(0,16).replace('T',' '))+'Z</span>':'')+(mm?' <span class="m" style="color:#cbd5e1">📝 '+esc(mm.slice(0,60))+(mm.length>60?'…':'')+'</span>':'')+'</div>'
    +'<div class="lk"><a href="'+FINAL+FQ+'#'+x.p+'" target="_blank" rel="noopener">v4 글 보기 ↗</a>'
    +(x.d?'<a href="'+VR+'/vr/'+esc(x.d)+'" target="_blank" rel="noopener">VR 투어 ↗</a>':'')+'</div>'
    +'<ul class="rs">'+rs+'</ul></div>';}).join(''):'<p class="none">조건에 맞는 장소가 없어.</p>';}

@@ -68,9 +68,9 @@ h2{margin:0 0 4px}.meta{color:#9ca3af;font-size:.85em;margin-bottom:10px}pre{whi
 document.querySelector('.vn-copy').addEventListener('click',async(e)=>{const b=e.currentTarget,u=location.origin+b.dataset.route;try{await navigator.clipboard.writeText(u);b.textContent='✅ 복사됨 · '+u}catch(_){b.textContent=u}setTimeout(()=>{b.textContent='🔗 이 버전 링크 복사'},4000)});
 </script><!-- version-nav:end -->
 <div class="top"><h1>콘텐츠 소개글 v4 · Sonnet+Opus 전수 재작업 · 전체 <span id="cnt"></span></h1>
-<input id="q" placeholder="장소명·place_uid 검색" size="24"><select id="f"><option value="">전체</option><option value="prev">기존 설명 있음(덮어쓰기)</option><option value="new">기존 설명 없음(신규)</option></select><select id="rv"><option value="">검수 전체</option><option value="todo">안 본 것(↩되돌림 포함)</option><option value="seen">봤지만 미판정</option><option value="done">검수완료</option><option value="hold">보류·문제</option><option value="edited">✏️ 편집한 것</option><option value="tagged">🏷 태그 있는 것</option></select><span class="prog"><i id="pbar" style="width:0%"></i></span><span class="muted" id="pnum"></span><button id="expb" style="background:#1f2937;color:#e5e7eb;border:1px solid #374151;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit">판정 내보내기</button>
+<input id="q" placeholder="장소명·place_uid 검색" size="24"><select id="f"><option value="">전체</option><option value="prev">기존 설명 있음(덮어쓰기)</option><option value="new">기존 설명 없음(신규)</option></select><select id="rv"><option value="">검수 전체</option><option value="todo">안 본 것(↩되돌림 포함)</option><option value="seen">봤지만 미판정</option><option value="done">검수완료</option><option value="hold">보류·문제</option><option value="edited">✏️ 편집한 것</option><option value="tagged">🏷 태그 있는 것</option></select><span class="prog"><i id="pbar" style="width:0%"></i></span><span class="muted" id="pnum"></span><label class="muted"><input type="checkbox" id="expdone"> 검수완료만</label><button id="expb" style="background:#1f2937;color:#e5e7eb;border:1px solid #374151;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit">판정 내보내기</button>
 <button id="migb" style="display:none;background:#1d4ed8;color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit"></button><span class="muted" id="srv"></span>
-<span class="muted">🔒 DB 미반영 검수본 · 왼쪽=기존 l3 값, 오른쪽=v4 · 생성 2026-12-03 14:01Z</span></div>
+<span class="muted">🔒 DB 미반영 검수본 · 왼쪽=기존 l3 값, 오른쪽=v4 · 생성 2026-12-03 14:58Z</span></div>
 <div class="wrap"><div class="list" id="list"></div><div class="det" id="det"><p class="muted">왼쪽에서 장소를 고르세요.</p><textarea id="exp" readonly></textarea></div></div>
 <div id="migm"><div class="pn"></div></div>
 <div id="lb"><button class="x" title="닫기 (Esc)">×</button><button class="nav prev" title="이전 장면 (←)">‹</button><img alt=""><div class="cap"></div><button class="nav next" title="다음 장면 (→)">›</button></div>
@@ -100,7 +100,7 @@ const box=(cls,t,body)=>'<div class="box '+cls+'"><h4>'+t+'</h4>'+(String(body??
 const RK='l3contentV4review';
 const NS=new URLSearchParams(location.search).get('ns')==='qc'?'qc':'';
 const API='/api/v4-review'+(NS?'?ns=qc':'');
-const KEYK='l3v4reviewKey';
+const KEYK='l3v4reviewKey',AUTK='l3v4reviewAuthor';
 /* 태그 7종 — 향후 DB 반영 시 대응값(지금은 DB 에 아무것도 쓰지 않는다. 오너 결정 대기) */
 const TAGS=[['closed','폐업','PERMANENTLY_CLOSED'],['ended','종료(운영·전시·행사)','PERMANENTLY_CLOSED'],['unavailable','이용 불가(휴업·공사·일시 폐쇄)','TEMPORARILY_CLOSED'],['unknown','확인 불가','UNKNOWN'],['moved','이전·개명','ETC+메모'],['homepage','홈페이지 오류',null],['mismatch','정보 불일치',null]];
 const TAGL=Object.fromEntries(TAGS.map(t=>[t[0],t[1]]));
@@ -112,7 +112,10 @@ async function srvLoad(){try{const r=await fetch(API,{cache:'no-store'});if(!r.o
  document.getElementById('srv').textContent=srvInfo;}
 function getKey(force){let k=localStorage.getItem(KEYK);if(!k||force){k=(prompt('쓰기 키를 입력하세요. (처음 한 번만 묻고, 이 브라우저에 기억해요)')||'').trim();if(k)localStorage.setItem(KEYK,k);}return k;}
 /* 이벤트 저장. silent=true 면 키가 없을 때 묻지 않고 건너뛴다(자동 «봤음» 표시용). 성공하면 서버 응답으로 SV 를 갱신한다. */
+function getAuthor(ask){let a=(localStorage.getItem(AUTK)||'').trim();if(!a&&ask){a=(prompt('검수자 이름을 입력하세요. (처음 한 번만 묻고, 모든 변경 기록에 남아요)')||'').trim();if(a)localStorage.setItem(AUTK,a);}return a;}
 async function post(events,silent){let k=getKey(false);if(!k){if(silent)return null;throw new Error('쓰기 키가 필요해요');}
+ const au=getAuthor(!silent);if(!au){if(silent)return null;throw new Error('검수자 이름이 필요해요');}
+ events=events.map(e=>({author:au,...e}));
  for(let t=0;t<2;t++){const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json','x-v4-review-key':k},body:JSON.stringify({events:events.map(e=>({source:'v4-final',...e}))})});
   if(r.status===401){localStorage.removeItem(KEYK);if(silent)return null;k=getKey(true);if(!k)throw new Error('쓰기 키가 필요해요');continue;}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
@@ -127,6 +130,8 @@ const memoOf=id=>{const m=SV[id]&&SV[id].m;return m?m.v:((RV[id]||{}).m||'');};
 const tagsOf=id=>(SV[id]&&SV[id].t&&SV[id].t.v)||[];
 const editOf=id=>(SV[id]&&SV[id].e&&SV[id].e.v)||null;
 const isEdited=id=>{const e=editOf(id);return !!(e&&(e.intro||e.desc));};
+const lastOf=id=>{const o=SV[id]||{};let b=null;for(const k of ['s','t','m','e'])if(o[k]&&(!b||o[k].at>b.at))b=o[k];return b;};
+const lastTxt=id=>{const l=lastOf(id);return l?'마지막 변경: '+l.by+' · '+l.at.slice(0,16).replace('T',' ')+'Z':'';};
 const ICON={done:'✅',hold:'🟡',seen:'👁',unseen:'↩'};
 function prog(){const t=IDX.length;let d=0,h=0,sn=0,un=0;
  for(const x of IDX){const v=rvOf(x[0]);if(v==='done')d++;else if(v==='hold')h++;else if(v==='seen')sn++;else if(v==='unseen')un++;}
@@ -158,7 +163,7 @@ function draw(){const d=cur,p=d.p,langs=['kr',...new Set(d.pi.map(r=>r.language)
   +'<button class="vb'+(sv==='unseen'?' clr':'')+'" data-v="unseen">↩ 안 본 걸로</button>'
   +'<button class="vb clr" data-v="">표기 지우기</button>'
   +'<textarea id="vmemo" rows="2" placeholder="메모 — 직접 타이핑 (문제점·요청사항·확인한 내용)">'+esc(mv)+'</textarea>'
-  +'<span class="muted" id="vst">'+(sv==='done'?'검수완료':sv==='hold'?'보류·문제':sv==='unseen'?'안 본 것으로 표시됨(다시 열어도 유지)':sv==='seen'?'봤음(미판정)':'미확인')+(lo?' · 이 브라우저에만 있음(미이관)':'')+'</span></div>'
+  +'<span class="muted" id="vst">'+(sv==='done'?'검수완료':sv==='hold'?'보류·문제':sv==='unseen'?'안 본 것으로 표시됨(다시 열어도 유지)':sv==='seen'?'봤음(미판정)':'미확인')+(lo?' · 이 브라우저에만 있음(미이관)':'')+'</span><span class="muted" id="vlast">'+esc(lastTxt(uid))+'</span></div>'
   +'<div class="tgbar"><span class="lb">🏷 상태 태그</span>'+TAGS.map(t=>'<button class="tgb'+(tg.includes(t[0])?' on':'')+'" data-t="'+t[0]+'" title="향후 DB 대응: '+esc(t[2]||'없음(검수 메모)')+'">'+esc(t[1])+'</button>').join('')+'<span class="muted" id="tgst"></span></div>';
  h+='<div class="tabs">'+langs.map(l=>'<span class="tab'+(l===lang?' on':'')+'" data-l="'+l+'">'+(LANG[l]||l)+'</span>').join('')+'</div>';
  if(!L){h+='<div class="cmp">'+box('old','기존 소개(introduction)',txt(p.prev_introduction))+box('new','v4 한줄소개',p.introduction)+box('old','기존 설명(description)',txt(p.prev_description))+box('new','v4 콘텐츠 소개글',p.description_text)+'</div>';}
@@ -190,7 +195,7 @@ function draw(){const d=cur,p=d.p,langs=['kr',...new Set(d.pi.map(r=>r.language)
  /* 메모: 입력을 멈추고 0.8초 뒤(또는 칸을 벗어날 때) 저장. 같은 값이면 보내지 않는다. */
  const mm=det.querySelector('#vmemo');let mt=null;
  const memoSave=async()=>{clearTimeout(mt);const v=mm.value;if(v===memoOf(uid))return;
-  say('vst','메모 저장 중…');if(await saveEv({place:uid,kind:'memo',value:v},'vst')){say('vst','메모 저장됨 ✅');list();}};
+  say('vst','메모 저장 중…');if(await saveEv({place:uid,kind:'memo',value:v},'vst')){say('vst','메모 저장됨 ✅');say('vlast',lastTxt(uid));list();}};
  if(mm){mm.oninput=()=>{clearTimeout(mt);mt=setTimeout(memoSave,800);};mm.onblur=memoSave;}
  det.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{const t=det.querySelector('#'+b.dataset.to);t.value=b.dataset.to==='ed-i'?p.introduction:p.description_text;});
  const ea=det.querySelector('#ed-apply'),er=det.querySelector('#ed-rev');
@@ -222,11 +227,12 @@ document.getElementById('rv').onchange=list;
 document.getElementById('expb').onclick=()=>{const t=document.getElementById('exp');
  const LBL={done:'검수완료',hold:'보류·문제',seen:'봤음(미판정)',unseen:'안 본 것으로 되돌림'};
  const TAGDB=Object.fromEntries(TAGS.map(t=>[t[0],{label:t[1],db_future:t[2]}]));
- const rows=IDX.filter(x=>rvOf(x[0])||memoOf(x[0])||tagsOf(x[0]).length||isEdited(x[0])).map(x=>{const id=x[0],v=rvOf(id),e=editOf(id);
+ const dn=document.getElementById('expdone').checked;
+ const rows=IDX.filter(x=>dn?rvOf(x[0])==='done':(rvOf(x[0])||memoOf(x[0])||tagsOf(x[0]).length||isEdited(x[0]))).map(x=>{const id=x[0],v=rvOf(id),e=editOf(id);
   return {place_uid:id,place_name:x[1],verdict:v,verdict_ko:LBL[v]||v,tags:tagsOf(id),tags_ko:tagsOf(id).map(k=>(TAGDB[k]||{}).label||k),memo:memoOf(id),
-   edit:isEdited(id)?{introduction:e.intro||null,description:e.desc||null}:null,synced:!localOnly(id)};});
+   edit:isEdited(id)?{introduction:e.intro||null,description:e.desc||null}:null,synced:!localOnly(id),last_changed_by:(lastOf(id)||{}).by||null,last_changed_at:(lastOf(id)||{}).at||null};});
  t.style.display='block';
- t.value=JSON.stringify({generated:new Date().toISOString(),page:'content-v4-all',ns:NS||'main',db_applied:false,note:'DB 미반영 — 태그의 db_future 는 «나중에 반영할 때» 대응값이다',tag_table:TAGDB,total:IDX.length,marked:rows.length,rows:rows},null,1);
+ t.value=JSON.stringify({generated:new Date().toISOString(),page:'content-v4-all',ns:NS||'main',only_done:dn,db_applied:false,note:'DB 미반영 — 태그의 db_future 는 «나중에 반영할 때» 대응값이다',tag_table:TAGDB,total:IDX.length,marked:rows.length,rows:rows},null,1);
  t.scrollIntoView({block:'center'});t.select();};
 /* ── 이 브라우저 검수값 → 서버 이관 ── 기존 키 l3contentV4review 는 읽기만 한다. 서버에 이미 값이 있는 장소는 덮어쓰지 않는다(서버값 우선). */
 const SKIND=['done','hold','seen','unseen'];
