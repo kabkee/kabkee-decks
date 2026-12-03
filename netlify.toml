@@ -28,6 +28,8 @@
 #   /reports/place-scores/v4-report  → v4 전체 1,636곳 생성 보고서(사용량·결과물) · 현재
 #   /reports/place-scores/v4-all     → v4 전체 1,636곳 항목 검수(기존 글 ‖ v4 나란히 · d/{place_uid}.js)
 #   /reports/place-scores/v4-prompt  → v4 요청 프롬프트 원문(복사용) · 2026-12-01 오너 요청
+#   /reports/place-scores/v4-final   → v4 전수 재작업판 1,636곳(조사 Sonnet + flat 장면 Opus + 본문 Sonnet) · 2026-12-02 오너 요청
+#   /reports/place-scores/v4-issues  → v4 전수 조사 특이사항 737곳(폐업·이전·홈페이지 죽음 등) · 2026-12-03 오너 요청
 # 생성: look360_content_studio/scripts/visitor-place-text/version-nav.mjs (탭이 이 주소를 절대 경로로 가리킨다)
 [[redirects]]
   from = "/reports/place-scores/v1"
@@ -56,6 +58,16 @@
 [[redirects]]
   from = "/reports/place-scores/v4-all"
   to = "/reports/content-v4-all/index.html"
+  status = 200
+# 2026-12-02 전수 재작업판 — 1,636곳 전부 «웹 조사(Sonnet) → flat 장면 재묘사(Opus) → 본문(Sonnet)» 으로 다시 생성.
+# v4-all(11-27 Opus 판)은 비교용으로 그대로 남긴다.
+[[redirects]]
+  from = "/reports/place-scores/v4-final"
+  to = "/reports/content-v4-final/index.html"
+  status = 200
+[[redirects]]
+  from = "/reports/place-scores/v4-issues"
+  to = "/reports/content-v4-issues/index.html"
   status = 200
 # 2026-12-01 오너 지목 16곳(Sonnet) — 콘텐츠 유형 10종. 생성: look360_content_studio 의
 #   gen-content-v4.mjs(V4_OUT=data/content-v4-set16.json) → render-content-v4.mjs --meta scripts/visitor-place-text/content-v4-set16-meta.json
