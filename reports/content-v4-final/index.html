@@ -55,7 +55,7 @@ h2{margin:0 0 4px}.meta{color:#9ca3af;font-size:.85em;margin-bottom:10px}pre{whi
 #migm.on{display:flex}#migm .pn{background:#0b1220;border:1px solid #374151;border-radius:12px;padding:16px 20px;max-width:640px;width:100%;max-height:86vh;overflow:auto}
 #migm table{border-collapse:collapse;margin:8px 0}#migm td,#migm th{border:1px solid #1f2937;padding:3px 10px;text-align:right}#migm th{color:#9ca3af;font-weight:400}
 #migm button{background:#1d4ed8;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit;margin-right:8px}#migm button.cl{background:#374151}
-#exp{width:100%;height:120px;background:#0b1220;color:#9fe3bb;border:1px solid #1f2937;border-radius:8px;padding:8px;font:12px/1.5 ui-monospace,monospace;margin-top:8px;display:none}
+#exp{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;width:auto;height:180px;box-shadow:0 8px 30px rgba(0,0,0,.6);background:#0b1220;color:#9fe3bb;border:1px solid #1f2937;border-radius:8px;padding:8px;font:12px/1.5 ui-monospace,monospace;margin-top:8px;display:none}
 </style></head><body><!-- version-nav:start --><style>
 .vn{background:#0b1220;border-bottom:1px solid #1f2937}.vn .w{max-width:1180px;margin:0 auto;padding:10px 24px 0;display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}
 .vn .lbl{color:#6b7280;font-size:.72em;margin:0 8px 10px 0}
@@ -70,8 +70,9 @@ document.querySelector('.vn-copy').addEventListener('click',async(e)=>{const b=e
 <div class="top"><h1>콘텐츠 소개글 v4 · Sonnet+Opus 전수 재작업 · 전체 <span id="cnt"></span></h1>
 <input id="q" placeholder="장소명·place_uid 검색" size="24"><select id="f"><option value="">전체</option><option value="prev">기존 설명 있음(덮어쓰기)</option><option value="new">기존 설명 없음(신규)</option></select><select id="rv"><option value="">검수 전체</option><option value="todo">안 본 것(↩되돌림 포함)</option><option value="seen">봤지만 미판정</option><option value="done">검수완료</option><option value="hold">보류·문제</option><option value="edited">✏️ 편집한 것</option><option value="tagged">🏷 태그 있는 것</option></select><span class="prog"><i id="pbar" style="width:0%"></i></span><span class="muted" id="pnum"></span><label class="muted"><input type="checkbox" id="expdone"> 검수완료만</label><button id="expb" style="background:#1f2937;color:#e5e7eb;border:1px solid #374151;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit">판정 내보내기</button>
 <button id="migb" style="display:none;background:#1d4ed8;color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit"></button><span class="muted" id="srv"></span>
-<span class="muted">🔒 DB 미반영 검수본 · 왼쪽=기존 l3 값, 오른쪽=v4 · 생성 2026-12-03 14:58Z</span></div>
-<div class="wrap"><div class="list" id="list"></div><div class="det" id="det"><p class="muted">왼쪽에서 장소를 고르세요.</p><textarea id="exp" readonly></textarea></div></div>
+<span class="muted">🔒 DB 미반영 검수본 · 왼쪽=기존 l3 값, 오른쪽=v4 · 생성 2026-12-03 15:05Z</span></div>
+<div class="wrap"><div class="list" id="list"></div><div class="det" id="det"><p class="muted">왼쪽에서 장소를 고르세요.</p></div></div>
+<textarea id="exp" readonly title="내보내기 JSON — 클릭하면 전체 선택돼요"></textarea>
 <div id="migm"><div class="pn"></div></div>
 <div id="lb"><button class="x" title="닫기 (Esc)">×</button><button class="nav prev" title="이전 장면 (←)">‹</button><img alt=""><div class="cap"></div><button class="nav next" title="다음 장면 (→)">›</button></div>
 <script>
