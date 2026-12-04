@@ -12,3 +12,6 @@ node_modules/
 # WebP 화질 비교 VR 타일 사본 (~133MB) — git 에는 넣지 않고 로컬에서 Netlify 로만 배포.
 # 원본·재생성: /home/kabkee/webp-test-20261119/scripts/build_page.py (2026-11-23)
 reports/assets/2026-11-23-webp-q-compare-vr/
+
+# l3 배포 현황판 — 개발 서버 전용 생성물(10분 크론). 🚫 Netlify 배포 금지: admin 비공개 경로·보안 이슈 제목 포함
+reports/deploy-status/
