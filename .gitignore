@@ -13,5 +13,6 @@ node_modules/
 # 원본·재생성: /home/kabkee/webp-test-20261119/scripts/build_page.py (2026-11-23)
 reports/assets/2026-11-23-webp-q-compare-vr/
 
-# l3 배포 현황판 — 개발 서버 전용 생성물(10분 크론). 🚫 Netlify 배포 금지: admin 비공개 경로·보안 이슈 제목 포함
-reports/deploy-status/
+# 개발 서버 전용 생성물 — scripts/build-dist.sh 의 CONTENT_DIRS 밖이라 Netlify 로 나가지 않는다.
+# 🚫 reports/ 등 배포 폴더로 옮기지 말 것: l3 배포 현황판에 admin 비공개 경로·보안 이슈 제목이 들어간다(2026-12-04)
+internal/
