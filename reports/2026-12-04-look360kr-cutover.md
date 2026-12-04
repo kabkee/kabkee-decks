@@ -237,7 +237,7 @@ look360.kr  (WAF · 인증서 · 별칭은 운영 값 유지)
 | K3 | admin 공개판 접두 경로 — beta 와 같은 값 vs 새 값 | P4(admin) |
 | K4 | `No-referer-block` 함수 유지 여부 (www→apex 301 · 이미지 핫링크 차단) | S3 |
 | K5 | admin·api 도 브랜치 3단으로 갈지 | P11 |
-| K6 | 레거시 회원 사전 공지 — md5 비밀번호 **212명은 넘어오지 않아 재설정 필요** (외부 발송) | D-7 이전 권장 |
+| K6 | <span class="hl-green">결정 12/04</span> 레거시 회원(md5 212명) 안내 — **이메일 사전 공지 안 함.** 로그인 실패 시 재설정 안내로 대체 (IND-10397 구현 완료) | 해소 |
 | K7 | 운영에만 있는 `/project*` · `/files/*.xml` · `*php` behavior 보존 여부 | S3 |
 | K8 | danbinews4 embed 간헐 404 조사 결과 반영 (IND-10414) | V1 |
 
