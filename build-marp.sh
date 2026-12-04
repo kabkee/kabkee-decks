@@ -23,6 +23,8 @@ build() {
   node scripts/inject-lightbox.mjs "$out"
   # 요소별 검토 코멘트 주입 — 소스는 themes/deck-comments.js 한 곳(2026-11-16 오너 요청).
   node scripts/inject-comments.mjs "$out"
+  # 밝게/어둡게 토글 — .md 프런트매터 themeToggle: true 인 덱만(opt-in · 2026-12-04 오너 요청).
+  node scripts/inject-theme.mjs "$out"
   echo "✅ $out"
 }
 
