@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>look360.kr 전환 — 배포·전환 시나리오와 인프라 (2026-12-04)</title>
+<link rel="stylesheet" href="/reports/_assets/report-light.css">
+<script src="/reports/_assets/report-theme.js" defer></script>
+<style>
+  /* 슬라이드 배치만 여기서 정한다 — 색은 전부 공통 테마 변수(report-light.css) */
+  body { overflow-y:scroll; scroll-snap-type:y mandatory; font-size:16px; }
+  section { min-height:100vh; scroll-snap-align:start; padding:56px 72px 64px; display:flex; flex-direction:column; gap:18px; border-bottom:1px solid var(--line); }
+  h1 { font-size:44px; margin:0; line-height:1.25; }
+  h2 { font-size:32px; margin:0 0 6px; border:0; padding:0; }
+  h2 small { font-size:16px; color:var(--dim); font-weight:400; margin-left:10px; }
+  p, li, td, th { font-size:19px; line-height:1.6; }
+  .sub { color:var(--dim); }
+  .tag { display:inline-block; padding:2px 10px; border-radius:999px; font-size:14px; font-weight:700; margin-right:6px; }
+  .t-ok { background:var(--ok-bg); color:var(--ok); } .t-warn { background:var(--warn-bg); color:var(--warn); } .t-bad { background:var(--err-bg); color:var(--err); } .t-acc { background:var(--accent-bg); color:var(--accent); }
+  table { border-collapse:collapse; width:100%; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin:0; box-shadow:var(--shadow); }
+  th, td { border-bottom:1px solid var(--line); padding:9px 14px; text-align:left; vertical-align:top; }
+  th { background:var(--accent-bg); color:var(--dim); font-weight:600; font-size:16px; }
+  pre { background:var(--panel); color:var(--tx); border:1px solid var(--line); border-radius:var(--radius); padding:16px 20px; font-size:17px; line-height:1.55; margin:0; overflow-x:auto; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 22px; box-shadow:var(--shadow); margin:0; }
+  .box h3 { margin:0 0 8px; font-size:21px; }
+  .callout { border-left:4px solid var(--accent); background:var(--accent-bg); padding:12px 18px; border-radius:6px; }
+  .callout.warn { border-color:var(--warn); background:var(--warn-bg); }
+  .callout.bad { border-color:var(--err); background:var(--err-bg); }
+  ul { margin:4px 0; padding-left:24px; }
+  .pg { position:fixed; right:18px; bottom:12px; color:var(--dim); font-size:14px; }
+  @media (max-width:900px) { section { padding:32px 20px; } .grid2 { grid-template-columns:1fr; } h1 { font-size:30px; } p, li, td, th { font-size:16px; } }
+  @media print { body { overflow:visible; } section { page-break-after:always; min-height:auto; } .pg { display:none; } }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section style="justify-content:center">
+  <span class="sub">주간회의 공유 · 2026-12-04 기준 · <a href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10334">IND-10334</a></span>
+  <h1>look360.kr 전환<br>배포 시나리오 · 전환 시나리오 · 인프라 구조</h1>
+  <p class="sub">목표일 <b>2027-01-01</b> — look360.kr 을 l3 플랫폼 공개판으로 대체한다. 고객사 embed(<code>/vr/embed/*</code>)는 레거시가 그대로 응답한다.</p>
+  <div class="callout"><b>이 덱에서 보여줄 것</b>
+    <ul><li>① 브랜치별 자동 배포 구조와 «레거시 운영에 영향 없음» 원칙</li>
+    <li>② 전환 당일 무엇을 어떤 순서로 바꾸고, 어떻게 되돌리는지</li>
+    <li>③ 전환에 필요한 AWS 인프라 변경</li>
+    <li>④ 오너 결정이 필요한 항목 + 새 제안(체험용 서브도메인)</li></ul></div>
+  <p class="sub" style="font-size:15px">설계 SSOT: <code>look360_v3_client/docs/look360kr-cutover-spec.md</code> · 운영 BE 계획: SilverBullet <code>claude_works/look360-platform-implementation/2026-12-01-aws-infra-and-prod-be-plan</code></p>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2>한눈에 보기 <small>지금 → 전환 후</small></h2>
+  <div class="grid2">
+    <div class="box"><h3>지금 (전환 전)</h3>
+      <ul>
+        <li><b>look360.kr</b> = 레거시 PHP 전체판 (EC2 + S3 Files 마운트 + 레거시 RDS)</li>
+        <li><b>beta.look360.co.kr</b> = 플랫폼 내부 검수판 (S3 + CloudFront, 로그인 게이트)</li>
+        <li><b>:5174</b> = 개발 서버 (Vite dev · 빌드본 아님 · 속도 판단에 쓰지 않음)</li>
+        <li>공개판 배포 파이프라인은 준비됐지만 저장소 변수가 비어 있어 <b>배포가 멈추도록</b> 되어 있다</li>
+      </ul></div>
+    <div class="box"><h3>전환 후</h3>
+      <ul>
+        <li><b>look360.kr</b> = 플랫폼 공개판 (마켓 숨김)</li>
+        <li><code>/vr/embed/*</code> + 그 리소스 = 레거시가 계속 응답 (고객사 화면 그대로)</li>
+        <li><code>/place/*</code> → 301 검색 · <code>/comparison/*</code> → 410</li>
+        <li>레거시 admin = <code>origin.look360.kr</code> 직접 접속 (CloudFront + 사무실 IP 2개만 허용)</li>
+        <li>운영 BE = AWS 신설 (ECS Fargate + ALB + 운영 RDS)</li>
+      </ul></div>
+  </div>
+  <div class="callout"><b>핵심</b>: 전환은 <b>DNS 변경이 아니다.</b> look360.kr 의 기존 운영 CloudFront(<code>E134ZI2PZY55NN</code>)에서 <b>경로 분기(behavior)를 한 번에 바꾸는 것</b>이다. 그래서 되돌리기도 «설정 스냅샷 복원 1회»로 끝난다.</div>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2>① 배포 시나리오 <small>브랜치 3단 · 결정 D9·D12</small></h2>
+  <table>
+    <tr><th>브랜치</th><th>누가 보나</th><th>배포 방식</th><th>배포 대상</th></tr>
+    <tr><td><code>paperclip</code></td><td>개발 (유일한 개발 브랜치)</td><td>PM2 Vite dev 서버가 바로 반영</td><td><code>http://100.64.25.50:5174</code> · 마켓 표시</td></tr>
+    <tr><td><code>beta</code></td><td>내부 검수자</td><td>push → GitHub Actions <code>deploy-beta.yml</code> 자동 빌드·배포</td><td><code>beta.look360.co.kr</code> · 버킷 <code>look360-l3-client-beta</code> · CF <code>E339MOTG0IBADG</code> · 마켓 숨김</td></tr>
+    <tr><td><code>main</code></td><td>사용자 (공개판)</td><td>push → <code>deploy-public.yml</code> 자동 빌드·배포</td><td>공개판 버킷·배포 (W4 에서 생성 · 저장소 변수로만 주입) · 마켓 숨김</td></tr>
+  </table>
+  <p>승격은 항상 <code>paperclip</code> → <code>beta</code> → <code>main</code> <b>fast-forward</b>. 세 브랜치의 코드는 같고 차이는 빌드 플래그(<code>VITE_FEATURE_MARKET</code>)뿐이다.</p>
+  <div class="grid2">
+    <div class="callout"><span class="tag t-ok">원칙</span><b>배포는 레거시 서버를 건드리지 않는다.</b> 두 워크플로 모두 S3 버킷 업로드 + 자기 CloudFront 무효화만 한다. 레거시 EC2 나 look360.kr 운영 CloudFront 를 바꾸는 단계는 없다 (2026-12-04 워크플로 원문 확인). 공개판 워크플로는 버킷·배포 ID 가 beta 값이면 첫 단계에서 멈춘다.</div>
+    <div class="callout warn"><span class="tag t-warn">주의</span>
+      <ul style="margin:0">
+        <li>12-04 21:14 부터 beta 트리거가 <code>paperclip</code> → <code>beta</code> 로 바뀌었다(IND-10409). <b>paperclip 에 커밋해도 beta 에 자동 반영되지 않는다.</b></li>
+        <li>공개판 저장소 변수를 채운 뒤에는 <b><code>main</code> push = 즉시 공개판 배포</b>다. beta 올릴 때 main 을 같이 밀지 않는다.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2>② 전환 후 look360.kr 라우팅 <small>운영 CloudFront E134ZI2PZY55NN</small></h2>
+<pre>look360.kr (CloudFront E134ZI2PZY55NN · WAF·인증서·별칭은 운영 값 유지)
+├─ /vr/embed/*  + 레거시 리소스(접두사 기반)  → 레거시 (EC2 · 레거시 RDS)  ← 고객사 embed 그대로
+├─ /legacy_files/*                            → look360-v1-files (레거시 파일)
+├─ /files/*                                   → 플랫폼 스토리지 먼저 → 없으면 레거시 폴백 (Origin Group)
+├─ /api/* · /files/view360-xml/* · /sitemap…  → 운영 BE (신설)
+├─ /place/*                                   → 301 /search?q={장소명}   (D13)
+├─ /comparison/*                              → 410
+└─ 그 외 전부                                  → 플랫폼 공개판 FE (S3 · 자산은 /_l3/ 접두사)</pre>
+  <div class="grid2">
+    <div class="box"><h3>경로 충돌 회피</h3><p>새 FE 자산을 <code>/_l3/</code> 로 옮겨 레거시 <code>/assets/</code> 와 겹치지 않게 했다. 레거시 쪽 behavior 는 확장자 패턴(<code>/*.js</code> 등)을 버리고 <b>접두사 기반</b>(<code>/layouts/*</code>, <code>/modules/*</code> …)으로 다시 짠다.</p></div>
+    <div class="box"><h3>레거시 링크 매핑</h3><p><code>/vr/{장소}/{투어}/{장면}</code> → <code>/vr/{domain}/{장면}</code> (장면 번호 보존) · 유저 주소 → 채널 페이지 · KVS 16,820키로 함수에서 변환한다 (IND-10351·IND-10405).</p></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2>③ 인프라 구조 변경 <small>무엇을 새로 만들고 무엇을 유지하나</small></h2>
+  <table>
+    <tr><th>영역</th><th>변경</th><th>비고</th></tr>
+    <tr><td>client FE 공개판</td><td><span class="tag t-acc">신설</span>S3 버킷 + OAC + 저장소 변수 3개</td><td><code>PUBLIC_S3_BUCKET</code> · <code>PUBLIC_CF_DISTRIBUTION_ID</code> · <code>PUBLIC_AWS_ROLE_ARN</code></td></tr>
+    <tr><td>운영 CloudFront</td><td><span class="tag t-warn">변경</span>behavior·오리진·함수 연결을 리허설과 같게 (한 번에)</td><td>리허설 <code>E36VXJBFDQ2X4L</code> 로 검증 · 차이표 58행 <code>.artifacts/IND-10334/W6/rehearsal-vs-prod.tsv</code></td></tr>
+    <tr><td>엣지 함수</td><td><span class="tag t-acc">신설</span>CloudFront Function 4종 · KVS · Lambda@Edge 2종 (운영명 <code>l3-*</code>)</td><td>SPA 재작성 · 링크 매핑 · ajax 프록시 · og-bot-proxy. 기존 운영 함수는 지우지 않는다(롤백용)</td></tr>
+    <tr><td>버킷 정책</td><td><span class="tag t-warn">추가</span>공개판 배포 ARN 허용 추가</td><td>플랫폼 스토리지 · <code>look360-v1-files</code> · <code>indyspot-projects-storage</code> (기존 허용은 유지)</td></tr>
+    <tr><td>운영 BE</td><td><span class="tag t-acc">신설</span>ECS Fargate + ALB</td><td><a href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10340">IND-10340</a> · <b>전환의 임계 경로</b> — BE 가 안 되면 공개판도 못 연다</td></tr>
+    <tr><td>DB</td><td><span class="tag t-acc">신설</span>운영 RDS <b>db.t4g.micro</b> (레거시 RDS 와 합치지 않음)</td><td>오너 결정 12-04: <b>micro + micro</b>. 사용자가 늘면 레거시 정리·축소 후 합치거나 플랫폼 쪽을 올린다 (<a href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10344">IND-10344</a>)</td></tr>
+    <tr><td>레거시</td><td><span class="tag t-ok">유지</span>EC2 · S3 Files 마운트 · 레거시 RDS · 전체판 소스</td><td>슬림화(소스 정리·서버 축소)는 <b>전환 이후</b>(D7). 레거시 RDS 는 <code>max_connections</code> 60 · 12-01 <code>Max_used</code> 63 — 전환 전후 연결 수를 잰다</td></tr>
+  </table>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2>④ 전환 시나리오 <small>단계 W1~W6</small></h2>
+  <table>
+    <tr><th>단계</th><th>내용</th></tr>
+    <tr><td>W1</td><td>embed 런타임 리소스 목록 확정(브라우저 추적) · 레거시 admin 입구 확인</td></tr>
+    <tr><td>W2</td><td>⏸ 전환 이후로 이동(D7) — 슬림판 저장소 · <code>legacy_files/</code> 표기 · 정리 · 서버 축소/이전</td></tr>
+    <tr><td>W3</td><td>새 FE 경로 접두사 이동 · 마켓 숨김 플래그 · 공개판 배포 워크플로 · 레거시 링크 매핑</td></tr>
+    <tr><td>W4</td><td>리허설 CloudFront 구축 (look360.kr 설정 복제 + 새 라우팅)</td></tr>
+    <tr><td>W5</td><td>리허설 대조 검증 — 같은 스크립트를 «현 look360.kr» 과 «리허설» 에서 돌려 화면·콘솔 에러·실패 요청 비교. 하나라도 나쁘면 FAIL</td></tr>
+    <tr><td>W6</td><td>전환 runbook · 롤백 runbook · 실제 전환 (운영 BE 준비 + <b>오너 승인</b> 후)</td></tr>
+  </table>
+  <div class="callout">D10: 1월 1일 전에 <b>리허설 + 실제 운영처럼 돌리는 시험 운영 기간</b>을 끝낸다. 운영 RDS 1차 적재는 로컬 DB 복사가 아니라 <b>실제 마이그레이션</b>으로 한다(그 과정의 문제를 미리 고치기 위해).</div>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2>⑤ 전환 당일 runbook <small>문서 §10 · IND-10415</small></h2>
+  <div class="grid2">
+    <div class="box"><h3>전날까지 (P1~P12)</h3>
+      <ul>
+        <li>운영 BE 준비 판정 · 운영 DB 유료/구매/포인트 <b>0건</b> 확인 (1건이라도 있으면 중단)</li>
+        <li>공개판 버킷·저장소 변수 설정 · 운영 CloudFront <b>설정 스냅샷 저장</b></li>
+        <li>KVS·함수·Lambda@Edge 운영명으로 발행 · 버킷 정책에 공개판 ARN 추가</li>
+        <li>레거시 RDS 연결 수 기준선 · 브랜치 정렬 · <b>beta 최종 확인</b></li>
+      </ul></div>
+    <div class="box"><h3>D-day (S1~S5) — 오너 «실행» 지시 후</h3>
+      <ul>
+        <li>S1 스냅샷 재저장 (ETag 가 같아야 진행)</li>
+        <li>S2 공개판 FE 먼저 배포 (아직 트래픽 없음)</li>
+        <li>S3 운영 CloudFront behavior <b>한 번에</b> 변경 → Deployed 대기(5~15분)</li>
+        <li>S4 캐시 무효화</li>
+        <li>S5 1분 스모크 → 이상 있으면 즉시 롤백</li>
+      </ul></div>
+  </div>
+  <table>
+    <tr><th>1분 스모크</th><th>기대</th></tr>
+    <tr><td><code>look360.kr/</code></td><td>새 FE 200 · 마켓·스튜디오 메뉴 없음</td></tr>
+    <tr><td><code>look360.kr/vr/embed/artitaya/artitaya_room/8107</code></td><td>레거시 embed 200 · 콘솔 에러 0</td></tr>
+    <tr><td><code>/place/x</code> · <code>/comparison/x</code></td><td>301 <code>/search?q=…</code> · 410</td></tr>
+  </table>
+  <div class="callout bad"><b>롤백</b> = 저장해 둔 운영 CloudFront 설정으로 <code>update-distribution</code> 1회. 레거시 전체판은 그대로 두고, 새로 만든 함수·버킷은 연결만 끊기면 무해하다. 전환 후 24시간은 1시간 간격으로 표본을 다시 잰다.</div>
+</section>
+
+<!-- 8 -->
+<section>
+  <h2>⑥ 오너 결정이 필요한 것 <small>결정 전에는 해당 단계 진행 금지</small></h2>
+  <table>
+    <tr><th>#</th><th>항목</th><th>막히는 단계</th></tr>
+    <tr><td>K1</td><td>beta 전용 API 를 어떻게 둘지 (EM 추천: api <code>beta</code> 빌드본을 별도 pm2)</td><td>beta 검수</td></tr>
+    <tr><td>K2</td><td>공개판에 서명 자산 쿠키(<code>VITE_SIGNED_ASSET_COOKIE</code>) 적용 여부</td><td>P4</td></tr>
+    <tr><td>K3</td><td>admin 공개판 접두 경로 — beta 와 같은 값 vs 새 값</td><td>P4(admin)</td></tr>
+    <tr><td>K4</td><td><code>No-referer-block</code> 함수 유지 여부 (www→apex 301 · 이미지 핫링크 차단)</td><td>S3</td></tr>
+    <tr><td>K5</td><td>admin·api 도 브랜치 3단으로 갈지</td><td>P11</td></tr>
+    <tr><td>K6</td><td>레거시 회원 사전 공지 — md5 비밀번호 212명은 넘어오지 않아 <b>재설정 필요</b> (외부 발송)</td><td>전환 공지 (D-7 이전 권장)</td></tr>
+    <tr><td>K7</td><td>운영에만 있는 <code>/project*</code> · <code>/files/*.xml</code> · <code>*php</code> behavior 보존 여부</td><td>S3</td></tr>
+    <tr><td>K8</td><td>danbinews4 embed 간헐 404 조사 결과 반영 (IND-10414)</td><td>V1</td></tr>
+  </table>
+</section>
+
+<!-- 9 -->
+<section>
+  <h2>⑦ 새 제안 — 전환 전 «새 서비스 체험하기» <small>12-04 오너 아이디어 · 검토 중</small></h2>
+  <p>아이디어: 레거시와 플랫폼을 동시에 운영하다가, 원하는 사용자는 먼저 플랫폼을 써 보게 하고 나중에 한 번에 전환한다.</p>
+  <div class="grid2">
+    <div class="box"><h3><span class="tag t-bad">비추천</span>Route53 weighted 로 look360.kr 을 나누기</h3>
+      <ul>
+        <li>CloudFront 는 같은 도메인(<code>look360.kr</code>)을 배포 하나에만 붙일 수 있다</li>
+        <li>사용자가 고르는 게 아니라 DNS 조회마다 <b>무작위</b>로 갈린다. TTL 이 끝나면 같은 사람도 반대편으로 넘어가 로그인이 풀리고, 플랫폼 주소가 레거시로 가서 404 가 난다</li>
+        <li>고객사 embed·검색엔진도 같은 URL 이 요청마다 다른 서버에서 응답하게 된다</li>
+      </ul></div>
+    <div class="box"><h3><span class="tag t-ok">추천</span>체험용 서브도메인 opt-in + 기존 한 번 전환</h3>
+      <ul>
+        <li>공개판 CloudFront 에 서브도메인(예: <code>new.look360.kr</code>)만 먼저 붙인다</li>
+        <li>레거시 화면에 «새 서비스 체험하기» 링크 → 원하는 사람만 넘어온다</li>
+        <li>전환일에 look360.kr 운영 CloudFront 를 한 번에 바꾸고, 서브도메인은 look360.kr 로 301</li>
+        <li>롤백은 그대로 스냅샷 복원 1회</li>
+        <li>비율 기반 점진 전환이 필요해지면 DNS 가 아니라 <b>CloudFront continuous deployment</b>(트래픽 최대 15% · 세션 고정)</li>
+      </ul></div>
+  </div>
+  <div class="callout warn"><b>정할 것</b>: 체험용 서브도메인을 둘지, 이름을 무엇으로 할지. 정해지면 설계 문서에 결정으로 추가한다.</div>
+</section>
+
+<!-- 10 -->
+<section>
+  <h2>좌표</h2>
+  <table>
+    <tr><th>대상</th><th>위치</th></tr>
+    <tr><td>전환 EPIC</td><td><a href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10334">IND-10334</a> · runbook <a href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10415">IND-10415</a></td></tr>
+    <tr><td>운영 BE · 운영 RDS</td><td><a href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10340">IND-10340</a> · <a href="https://kabkee-main.tailfe017f.ts.net:8443/IND/issues/IND-10344">IND-10344</a></td></tr>
+    <tr><td>설계 SSOT</td><td><code>look360_v3_client/docs/look360kr-cutover-spec.md</code> (§2 라우팅 · §6 단계 · §10 runbook · §11 롤백)</td></tr>
+    <tr><td>워크플로</td><td><code>look360_v3_client/.github/workflows/deploy-beta.yml</code> · <code>deploy-public.yml</code></td></tr>
+    <tr><td>CloudFront</td><td>운영 <code>E134ZI2PZY55NN</code> · beta <code>E339MOTG0IBADG</code> · 리허설 <code>E36VXJBFDQ2X4L</code></td></tr>
+    <tr><td>리허설 스크립트</td><td><code>look360_v3_client/infra/rehearsal/</code> · 차이표 <code>.artifacts/IND-10334/W6/rehearsal-vs-prod.tsv</code></td></tr>
+  </table>
+  <p class="sub" style="font-size:15px">이 덱은 2026-12-04 시점의 설계 문서·워크플로·AWS 설정을 직접 확인해서 만든 스냅샷이다. 진행 상태는 paperclip 이 기준이다.</p>
+</section>
+
+<div class="pg">↑↓ 스크롤 · PgUp/PgDn</div>
+</body>
+</html>
